@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>除了快乐禁止入内｜黄子弘凡</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background: linear-gradient(135deg, #ffe666, #c94488, #7b2cbf);
+        min-height: 100vh;
+        font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+        overflow-x: hidden;
+    }
+
+    /* ========== 加载屏：亮灯仪式 ========== */
+    #loading-screen {
+        position: fixed;
+        inset: 0;
+        background: #1a0b2e;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 60px;
+        transition: opacity 0.8s ease;
+    }
+
+    .loading-smiles {
+        display: flex;
+        gap: 40px;
+    }
+
+    .smile-dot {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: #332244;
+        position: relative;
+        opacity: 0.3;
+        transition: all 0.6s ease;
+    }
+
+    .smile-dot::before,
+    .smile-dot::after {
+        content: "";
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #1a0b2e;
+        top: 18px;
+    }
+
+    .smile-dot::before { left: 16px; }
+    .smile-dot::after { right: 16px; }
+
+    .smile-dot.lit {
+        background: #ffdd44;
+        opacity: 1;
+        box-shadow: 0 0 30px rgba(255, 221, 68, 0.7);
+    }
+
+    .loading-text {
+        color: #ffe666;
+        font-size: 18px;
+        letter-spacing: 4px;
+        opacity: 0.8;
+    }
+
+    /* ========== 序章 Manifesto ========== */
+    #manifesto-screen {
+        position: fixed;
+        inset: 0;
+        background: #120820;
+        z-index: 9998;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 36px;
+        padding: 0 40px;
+        text-align: center;
+        opacity: 0; /* 初始透明，和加载屏重叠过渡 */
+        pointer-events: none; /* 初始不可点击 */
+        transition: opacity 0.8s ease;
+    }
+
+    #manifesto-screen.active {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .manifesto-line {
+        font-size: 56px;
+        font-weight: 900;
+        color: #fff;
+        letter-spacing: 6px;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .manifesto-line.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .manifesto-line.highlight {
+        color: #ffe666;
+    }
+
+    .enter-btn {
+        margin-top: 40px;
+        padding: 16px 60px;
+        font-size: 22px;
+        font-weight: bold;
+        color: #7b2cbf;
+        background: #ffe666;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: all 0.4s ease;
+        letter-spacing: 4px;
+    }
+
+    .enter-btn.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .enter-btn:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(255, 230, 102, 0.4);
+    }
+
+    /* ========== 彩纸屑动画 ========== */
+    .confetti-container {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 1;
+    }
+    .confetti {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        animation: fall linear infinite;
+    }
+    @keyframes fall {
+        0% {transform: translateY(-20px) rotate(0deg);opacity: 1;}
+        100% {transform: translateY(100vh) rotate(720deg);opacity: 0;}
+    }
+
+    /* ========== 闪烁星星背景 ========== */
+    .stars-container {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+    }
+    .star {
+        position: absolute;
+        background-color: #ffffff;
+        border-radius: 50%;
+        animation: twinkle 3s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+        0%,100% { opacity:0.3; }
+        50% { opacity:0.9; }
+    }
+
+    /* ========== 顶部导航栏 ========== */
+    nav {
+        position: sticky;
+        top: 12px;
+        z-index: 99;
+        width: 100%;
+        padding:0 20px;
+    }
+    .nav-inner {
+        width:1400px;
+        max-width:100%;
+        margin:0 auto;
+        display:flex;
+        justify-content:center;
+        gap:50px;
+        background:rgba(255,255,255,0.92);
+        border-radius:50px;
+        box-shadow:0 6px 24px rgba(0,0,0,0.18);
+        padding:14px 20px;
+    }
+    .nav-inner a {
+        color:#7b2cbf;
+        text-decoration:none;
+        font-size:18px;
+        font-weight:bold;
+        letter-spacing:2px;
+        padding:6px 14px;
+        border-radius:22px;
+        transition:0.3s;
+    }
+    .nav-inner a:hover{
+        background:#7b2cbf;
+        color:#ffe666;
+        transform:translateY(-2px);
+    }
+
+    .container {
+        width:1400px;
+        max-width:100%;
+        margin:0 auto;
+        padding:30px 24px 60px;
+        position:relative;
+        z-index:2;
+        visibility: hidden; /* 初始隐藏，彻底防止泄露 */
+        opacity: 0;
+        transition: opacity 0.8s ease;
+    }
+
+    .container.show {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    .scroll-item {
+        opacity:0;
+        transform:translateY(40px);
+        transition:0.8s ease;
+    }
+    .scroll-item.active{
+        opacity:1;
+        transform:translateY(0);
+    }
+
+    /* ========== Hero首页主视觉 ========== */
+    .hero {
+        position:relative;
+        width:100%;
+        min-height:85vh;
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+        align-items:center;
+        margin-bottom:60px;
+        overflow:hidden;
+    }
+
+    .hero-center{
+        text-align:center;
+        position:relative;
+        z-index:4;
+    }
+    .hero-title{
+        width:72%;
+        max-width:740px;
+        margin:0 auto 26px;
+        transition:0.4s;
+    }
+    .hero-title:hover{ transform:scale(1.04); }
+    .hero-tape{
+        width:52%;
+        max-width:520px;
+        transition:0.4s;
+    }
+    .hero-tape:hover{ transform:scale(1.05); }
+
+    /* 两侧角色图片 —— chibi和burger共用同一个漂浮动画 */
+    .hero-side{
+        position:absolute;
+        width:17%;
+        max-width:240px;
+        z-index:3;
+        transition:0.4s;
+        animation:floatY 3s ease-in-out infinite;
+    }
+    .hero-chibi{
+        left:4%;
+        bottom:14%;
+    }
+    .hero-burger{
+        right:4%;
+        bottom:14%;
+    }
+
+    /* 角落装饰图片 */
+    .hero-deco{
+        position:absolute;
+        width:9%;
+        max-width:130px;
+        z-index:2;
+    }
+    .hero-dog{
+        top:12%;
+        right:10%;
+        animation:dogRun 7s ease-in-out infinite;
+    }
+    .hero-mailbox{
+        top:16%;
+        left:10%;
+    }
+
+    @keyframes floatY{
+        0%,100%{transform:translateY(0);}
+        50%{transform:translateY(-12px);}
+    }
+    @keyframes dogRun{
+        0%,100%{transform:translateX(0);}
+        50%{transform:translateX(-18px);}
+    }
+
+    /* =========首页快捷标签按钮组========= */
+    .quick-tag-group{
+        display:flex;
+        gap:16px;
+        flex-wrap:wrap;
+        justify-content:center;
+        margin:40px 0 32px;
+        z-index:5;
+        position:relative;
+    }
+    .quick-tag{
+        padding:12px 24px;
+        background:rgba(255,255,255,0.9);
+        color:#c94488;
+        border-radius:40px;
+        font-weight:bold;
+        font-size:16px;
+        text-decoration:none;
+        box-shadow:0 4px 14px rgba(0,0,0,0.12);
+        transition:0.3s;
+    }
+    .quick-tag:hover{
+        background:#c94488;
+        color:#fff;
+        transform:translateY(-3px);
+    }
+
+    /* =========首页多卡片区域========= */
+    .hero-card-wrap{
+        display:grid;
+        grid-template-columns: repeat(3,1fr);
+        gap:24px;
+        width:100%;
+        margin-top:20px;
+    }
+    .hero-card{
+        background:rgba(255,255,255,0.93);
+        border-radius:22px;
+        padding:28px 22px;
+        box-shadow:0 8px 26px rgba(120,20,80,0.18);
+        text-align:center;
+        transition:0.35s;
+    }
+    .hero-card:hover{
+        transform:translateY(-6px);
+        box-shadow:0 12px 32px rgba(120,20,80,0.24);
+    }
+    .hero-card h4{
+        color:#7b2cbf;
+        font-size:20px;
+        margin-bottom:12px;
+    }
+    .hero-card p{
+        color:#444;
+        font-size:15px;
+        line-height:1.7;
+    }
+
+    /* 全局内容卡片 */
+    .card {
+        background:rgba(255,255,255,0.94);
+        border-radius:24px;
+        padding:40px;
+        box-shadow:0 10px 30px rgba(120,20,80,0.2);
+        margin-bottom:60px;
+    }
+    .card h2{
+        color:#7b2cbf;
+        font-size:28px;
+        text-align:center;
+        margin-bottom:24px;
+        letter-spacing:3px;
+        position:relative;
+    }
+    .card h2::after{
+        content:"";
+        display:block;
+        width:60px;
+        height:4px;
+        background:linear-gradient(90deg,#ffe666,#c94488);
+        border-radius:2px;
+        margin:12px auto 0;
+    }
+    .intro-card p{
+        font-size:17px;
+        line-height:1.9;
+        color:#333;
+        text-align:center;
+        max-width:900px;
+        margin:0 auto;
+    }
+
+    /* 曲目双栏 */
+    .song-two-column{
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:30px;
+        margin-top:20px;
+    }
+    .song-day h3{
+        text-align:center;
+        color:#c94488;
+        font-size:22px;
+        margin-bottom:16px;
+    }
+    .song-item {
+        background:linear-gradient(135deg,#ffe666,#ffd23d);
+        color:#7b2cbf;
+        font-weight:700;
+        padding:12px 16px;
+        border-radius:14px;
+        text-align:center;
+        letter-spacing:1px;
+        box-shadow:0 4px 12px rgba(255,214,77,0.4);
+        transition:all 0.3s ease;
+        margin-bottom:10px;
+    }
+    .song-item:hover {
+        background:linear-gradient(135deg,#7b2cbf,#9d4edd);
+        color:#ffe666;
+        transform:translateY(-4px);
+        box-shadow:0 8px 18px rgba(123,44,191,0.35);
+    }
+    .vcr-text{
+        background:#c94488;
+        color:white;
+    }
+    .special-song{
+        background:#7b2cbf;
+        color:#ffe666;
+    }
+
+    /* ========== 票根页脚 ========== */
+    .ticket-footer {
+        width: 100%;
+        background: #f5ecd7;
+        position: relative;
+        margin-top: 40px;
+        padding: 30px 40px 26px;
+    }
+
+    /* 顶部撕边效果 */
+    .ticket-footer::before {
+        content: "";
+        position: absolute;
+        top: -12px;
+        left: 0;
+        width: 100%;
+        height: 12px;
+        background:
+            radial-gradient(circle at 10px 12px, #f5ecd7 8px, transparent 9px);
+        background-size: 20px 12px;
+        background-repeat: repeat-x;
+    }
+
+    .ticket-inner {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .ticket-left {
+        color: #7b2cbf;
+        font-weight: bold;
+        line-height: 1.6;
+    }
+
+    .ticket-left .date {
+        font-size: 20px;
+        letter-spacing: 2px;
+    }
+
+    .ticket-left .place {
+        font-size: 15px;
+        opacity: 0.8;
+    }
+
+    /* 装饰条形码 */
+    .barcode {
+        display: flex;
+        align-items: flex-end;
+        gap: 3px;
+        height: 50px;
+    }
+
+    .bar {
+        width: 3px;
+        background: #7b2cbf;
+        border-radius: 2px;
+    }
+
+    .bar:nth-child(odd) { height: 100%; }
+    .bar:nth-child(even) { height: 60%; }
+    .bar:nth-child(3n) { height: 80%; }
+    .bar:nth-child(5n) { height: 40%; }
+
+    .ticket-right {
+        text-align: right;
+        color: #7b2cbf;
+        line-height: 1.6;
+    }
+
+    .ticket-right .logo {
+        font-size: 20px;
+        font-weight: 900;
+        letter-spacing: 2px;
+    }
+
+    .ticket-right .sub {
+        font-size: 13px;
+        opacity: 0.7;
+    }
+
+    /* 响应式适配 */
+    @media (max-width:1100px){
+        .hero-card-wrap{
+            grid-template-columns:1fr 1fr;
+        }
+        .hero-side{
+            width:22%;
+        }
+        .hero-deco{
+            width:12%;
+        }
+        .manifesto-line { font-size: 42px; }
+    }
+    @media (max-width:820px){
+        .song-two-column{
+            grid-template-columns:1fr;
+        }
+        .hero-card-wrap{
+            grid-template-columns:1fr;
+        }
+        .quick-tag-group{
+            gap:10px;
+        }
+        .quick-tag{
+            font-size:14px;
+            padding:10px 16px;
+        }
+        .nav-inner{
+            gap:20px;
+        }
+        .manifesto-line { font-size: 32px; letter-spacing: 3px; }
+        .enter-btn { font-size: 18px; padding: 14px 40px; }
+        .ticket-inner { flex-direction: column; text-align: center; }
+        .ticket-right { text-align: center; }
+    }
+        /* ========== 新增模块样式 ========== */
+    .emotion-btn.active {
+        background: #7b2cbf;
+        color: #ffe666;
+    }
+
+    #worry-input:focus {
+        border-color: #7b2cbf;
+    }
+
+    /* 通行证票根样式 复用页脚票根风格 */
+    .ticket-pass {
+        background: #f5ecd7;
+        padding: 24px 28px 20px;
+        border-radius: 12px;
+        position: relative;
+        box-shadow: 0 6px 20px rgba(123,44,191,0.15);
+    }
+    .ticket-pass::before {
+        content: "";
+        position: absolute;
+        top: -8px;
+        left: 0;
+        width: 100%;
+        height: 8px;
+        background: radial-gradient(circle at 8px 8px, #f5ecd7 6px, transparent 7px);
+        background-size: 16px 8px;
+        background-repeat: repeat-x;
+    }
+
+    /* 灯海容器 */
+    .sea-zone {
+        position: absolute;
+        display: grid;
+        gap: 6px;
+        padding: 20px;
+    }
+    .zone-a {
+        left: 5%;
+        top: 20%;
+        width: 25%;
+        height: 60%;
+        grid-template-columns: repeat(6, 1fr);
+    }
+    .zone-b {
+        left: 30%;
+        top: 10%;
+        width: 40%;
+        height: 80%;
+        grid-template-columns: repeat(10, 1fr);
+    }
+    .zone-c {
+        right: 5%;
+        top: 20%;
+        width: 25%;
+        height: 60%;
+        grid-template-columns: repeat(6, 1fr);
+    }
+    .light-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #332244;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    .light-dot.lit {
+        background: #ffdd44;
+        box-shadow: 0 0 10px rgba(255,221,68,0.8);
+    }
+    .light-dot:hover {
+        transform: scale(1.3);
+    }
+
+    /* 响应式适配 */
+    @media (max-width:820px){
+        #happy-pass .grid {
+            grid-template-columns: 1fr;
+        }
+        .zone-a, .zone-c {
+            width: 28%;
+        }
+        .zone-b {
+            width: 38%;
+        }
+    }
+
+</style>
+</head>
+<body>
+
+<!-- ========== 加载屏：亮灯仪式 ========== -->
+<div id="loading-screen">
+    <div class="loading-smiles">
+        <div class="smile-dot"></div>
+        <div class="smile-dot"></div>
+        <div class="smile-dot"></div>
+        <div class="smile-dot"></div>
+        <div class="smile-dot"></div>
+    </div>
+    <div class="loading-text">快乐局正在启动…</div>
+</div>
+
+<!-- ========== 序章 Manifesto ========== -->
+<div id="manifesto-screen">
+    <div class="manifesto-line" id="line1">我是局长Lars</div>
+    <div class="manifesto-line highlight" id="line2">准备好进入快乐局了吗</div>
+    <div class="manifesto-line" id="line3">记得把快乐置顶首位</div>
+    <button class="enter-btn" id="enterBtn">进入快乐局</button>
+</div>
+
+<!-- ========== 背景装饰 ========== -->
+<div class="stars-container" id="starsBox"></div>
+<div class="confetti-container" id="confettiBox"></div>
+
+<!-- ========== 顶部导航栏 ========== -->
+<nav>
+    <div class="nav-inner">
+        <a href="#home">首页</a>
+        <a href="#intro">快乐局简介</a>
+        <a href="#songlist">曲目列表</a>
+        <a href="#emotion-check">情绪安检</a>
+        <a href="#worry-storage">烦恼寄存</a>
+        <a href="#happy-pass">快乐通行证</a>
+        <a href="#light-sea">灯海体验</a>
+    </div>
+</nav>
+
+<!-- ========== 主内容 ========== -->
+<div class="container" id="mainContainer">
+    <section id="home" class="hero scroll-item">
+        <div class="hero-center">
+            <img class="hero-title" src="title.png" alt="除了快乐禁止入内">
+            <img class="hero-tape" src="tape.png" alt="磁带">
+        </div>
+        <img class="hero-side hero-chibi" src="chibi.png" alt="Q版黄子弘凡">
+        <img class="hero-side hero-burger" src="burger.png" alt="汉堡沙发">
+        <img class="hero-deco hero-dog" src="dog.png" alt="小狗">
+        <img class="hero-deco hero-mailbox" src="mailbox.png" alt="邮箱立牌">
+
+        <div class="quick-tag-group">
+            <a class="quick-tag" href="#home">🏠回到首页</a>
+            <a class="quick-tag" href="#intro">📖快乐局介绍</a>
+            <a class="quick-tag" href="#songlist">🎵查看歌单</a>
+        </div>
+
+        <div class="hero-card-wrap">
+            <div class="hero-card">
+                <h4>演出时间</h4>
+                <p>2026.03.14｜第一场<br>2026.03.15｜第二场</p>
+            </div>
+            <div class="hero-card">
+                <h4>演出地点</h4>
+                <p>北京 · 国家体育场<br>鸟巢</p>
+            </div>
+            <div class="hero-card">
+                <h4>快乐口号</h4>
+                <p>烦恼禁止入场<br>只允许快乐到来✨</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="intro" class="scroll-item card intro-card">
+        <h2>快乐局简介</h2>
+        <p>局长——Lars Huang「除了快乐禁止入内」终章，落地北京鸟巢。这是一场专属于快乐星球的盛大聚会，在这里烦恼禁止入场，只保留歌声、欢笑与热烈。
+        <br><br>
+        在快乐局里你只需要携带快乐，不快乐也没关系，你只管到来，剩下的交给局长！</p>
+    </section>
+
+    <section id="songlist" class="scroll-item card">
+        <h2>曲目列表</h2>
+        <div class="song-two-column">
+            <!--3月14日-->
+            <div class="song-day">
+                <h3>2026.03.14 鸟巢第一场</h3>
+                <div class="song-item vcr-text">VCR1 开场</div>
+                <div class="song-item">除了快乐禁止入内</div>
+                <div class="song-item">Miracle</div>
+                <div class="song-item">逐梦</div>
+                <div class="song-item">那些喊给天空的</div>
+                <div class="song-item">烂歌</div>
+                <div class="song-item">末日狂奔</div>
+                <div class="song-item vcr-text">VCR2 人生像是一团谜团 你们就是谜底</div>
+                <div class="song-item">柯南</div>
+                <div class="song-item">替天行盗</div>
+                <div class="song-item">Waking Now</div>
+                <div class="song-item">卧虎藏龙</div>
+                <div class="song-item">红移</div>
+                <div class="song-item">奇观</div>
+                <div class="song-item vcr-text">VCR3 当思念有了翅膀 相遇是另一种抵达</div>
+                <div class="song-item special-song">小狗飞机</div>
+                <div class="song-item">捕梦</div>
+                <div class="song-item">飞</div>
+                <div class="song-item">Sillage</div>
+                <div class="song-item">上升的一切</div>
+                <div class="song-item">Dance Break 舞团表演</div>
+                <div class="song-item">歌行四方</div>
+                <div class="song-item">国风组曲：骊龙吟/刃火无涯/问鼎/狂澜/潭中月/来者何人/不绝/笑饮孤鸿</div>
+                <div class="song-item">我是如此相信</div>
+                <div class="song-item vcr-text">VCR4 永远都要把快乐置顶首位</div>
+                <div class="song-item special-song">汉堡车</div>
+                <div class="song-item">日出舞台</div>
+                <div class="song-item">无想</div>
+                <div class="song-item">有光</div>
+                <div class="song-item">DO U</div>
+                <div class="song-item">歌谣</div>
+                <div class="song-item">是我，也是我们</div>
+                <div class="song-item">青火</div>
+                <div class="song-item">扭蛋机：赫兹1520/好运来/Can you feel the love tonight/Monsters</div>
+                <div class="song-item">要有有你在的地方</div>
+                <div class="song-item">礼物</div>
+                <div class="song-item vcr-text">VCR5 我们一起去往下一个山海和远方</div>
+                <div class="song-item">送别</div>
+                <div class="song-item">成为你想成为的大人</div>
+                <div class="song-item">友谊地久天长</div>
+            </div>
+            <!--3月15日-->
+            <div class="song-day">
+                <h3>2026.03.15 鸟巢第二场</h3>
+                <div class="song-item vcr-text">VCR1 开场</div>
+                <div class="song-item">除了快乐禁止入内</div>
+                <div class="song-item">Miracle</div>
+                <div class="song-item">逐梦</div>
+                <div class="song-item">那些喊给天空的</div>
+                <div class="song-item">烂歌</div>
+                <div class="song-item">末日狂奔</div>
+                <div class="song-item vcr-text">VCR2 人生像是一团谜团 你们就是谜底</div>
+                <div class="song-item">柯南</div>
+                <div class="song-item">替天行盗</div>
+                <div class="song-item">Waking Now</div>
+                <div class="song-item">卧虎藏龙</div>
+                <div class="song-item">红移</div>
+                <div class="song-item">奇观</div>
+                <div class="song-item vcr-text">VCR3 当思念有了翅膀 相遇是另一种抵达</div>
+                <div class="song-item special-song">小狗飞机</div>
+                <div class="song-item">捕梦</div>
+                <div class="song-item">飞</div>
+                <div class="song-item">Sillage</div>
+                <div class="song-item">上升的一切</div>
+                <div class="song-item">Dance Break 舞团表演</div>
+                <div class="song-item">歌行四方</div>
+                <div class="song-item">国风组曲：骊龙吟/刃火无涯/问鼎/狂澜/潭中月/来者何人/不绝/笑饮孤鸿</div>
+                <div class="song-item">如果我们不曾相遇</div>
+                <div class="song-item vcr-text">VCR4 永远都要把快乐置顶首位</div>
+                <div class="song-item special-song">汉堡车</div>
+                <div class="song-item">日出舞台</div>
+                <div class="song-item">无想</div>
+                <div class="song-item">有光</div>
+                <div class="song-item">DO U</div>
+                <div class="song-item">歌谣</div>
+                <div class="song-item">青火</div>
+                <div class="song-item">万象回响</div>
+                <div class="song-item">扭蛋机：行走的鱼/人鱼的眼泪/一点/爱与诚</div>
+                <div class="song-item">要有有你在的地方</div>
+                <div class="song-item">礼物</div>
+                <div class="song-item vcr-text">VCR5 我们一起去往下一个山海和远方</div>
+                <div class="song-item">送别</div>
+                <div class="song-item">成为你想成为的大人</div>
+                <div class="song-item">The Greatest Show</div>
+            </div>
+        </div>
+    </section>
+        <!-- ========== 情绪安检处 ========== -->
+    <section id="emotion-check" class="scroll-item card">
+        <h2>情绪安检处</h2>
+        <p style="text-align:center;color:#555;margin-bottom:24px;font-size:16px;">入场前请选择当前情绪<br>疲惫、内耗、emo 将暂时为你保管，散场归还</p>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;">
+            <button class="quick-tag emotion-btn" data-emotion="happy">😊 快乐</button>
+            <button class="quick-tag emotion-btn" data-emotion="tired">😪 疲惫</button>
+            <button class="quick-tag emotion-btn" data-emotion="anxiety">😮‍💨 内耗</button>
+            <button class="quick-tag emotion-btn" data-emotion="excited">🤩 兴奋</button>
+            <button class="quick-tag emotion-btn" data-emotion="emo">🥺 emo</button>
+        </div>
+        <div id="emotion-tip" style="text-align:center;color:#7b2cbf;font-weight:bold;opacity:0;transition:0.5s;">
+            ✅ 已为你暂时保管，散场归还。现在，请快乐。
+        </div>
+    </section>
+
+    <!-- ========== 烦恼寄存处 ========== -->
+    <section id="worry-storage" class="scroll-item card">
+        <h2>烦恼寄存处</h2>
+        <p style="text-align:center;color:#555;margin-bottom:24px;font-size:16px;">输入一件你的烦恼，送进粉碎机<br>不是否定难过，只是今晚先放一放</p>
+        <div style="display:flex;gap:12px;max-width:600px;margin:0 auto;flex-wrap:wrap;justify-content:center;">
+            <input type="text" id="worry-input" placeholder="写下今晚想暂时放下的烦恼..." 
+                style="flex:1;min-width:240px;padding:12px 18px;border:2px solid #d4b8e6;border-radius:22px;font-size:15px;outline:none;transition:0.3s;">
+            <button id="crush-btn" class="quick-tag" style="background:#7b2cbf;color:#fff;">💥 粉碎烦恼</button>
+        </div>
+        <div id="crush-effect" style="height:80px;position:relative;overflow:hidden;margin-top:10px;"></div>
+    </section>
+
+    <!-- ========== 快乐通行证 ========== -->
+    <section id="happy-pass" class="scroll-item card">
+        <h2>快乐通行证</h2>
+        <p style="text-align:center;color:#555;margin-bottom:24px;font-size:16px;">生成你的专属入场凭证<br>凭此票根，今晚全场快乐通用</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:600px;margin:0 auto 24px;">
+            <input type="text" id="pass-name" placeholder="你的昵称" 
+                style="padding:12px 16px;border:2px solid #d4b8e6;border-radius:16px;font-size:15px;outline:none;">
+            <select id="pass-color" style="padding:12px 16px;border:2px solid #d4b8e6;border-radius:16px;font-size:15px;outline:none;color:#7b2cbf;">
+                <option value="#ffe666">🌟 应援黄</option>
+                <option value="#c94488">💖 粉紫色</option>
+                <option value="#7b2cbf">💜 星云紫</option>
+                <option value="#ffffff">🤍 纯白色</option>
+            </select>
+            <input type="text" id="pass-slogan" placeholder="你的快乐宣言" 
+                style="grid-column:1/-1;padding:12px 16px;border:2px solid #d4b8e6;border-radius:16px;font-size:15px;outline:none;">
+        </div>
+        <div style="text-align:center;margin-bottom:24px;">
+            <button id="generate-pass" class="quick-tag" style="background:linear-gradient(135deg,#ffe666,#ffd23d);color:#7b2cbf;font-size:16px;padding:12px 32px;">
+                🎫 生成快乐通行证
+            </button>
+        </div>
+        <!-- 生成的票根 -->
+        <div id="pass-result" style="display:none;max-width:420px;margin:0 auto;">
+            <div class="ticket-pass">
+                <div style="font-size:18px;font-weight:900;color:#7b2cbf;letter-spacing:2px;margin-bottom:8px;">LARS HUANG · 快乐局</div>
+                <div id="pass-name-show" style="font-size:22px;font-weight:bold;color:#7b2cbf;margin-bottom:4px;"></div>
+                <div id="pass-slogan-show" style="font-size:14px;color:#555;margin-bottom:12px;"></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <div style="font-size:13px;color:#7b2cbf;">座位：随机快乐区</div>
+                    <div class="barcode" style="height:36px;">
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                    </div>
+                </div>
+                <div style="text-align:right;font-size:12px;color:#999;margin-top:8px;">NO. <span id="pass-id">00001</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== 九万灯海 ========== -->
+    <section id="light-sea" class="scroll-item card">
+        <h2>五万快乐信号灯</h2>
+        <p style="text-align:center;color:#555;margin-bottom:24px;font-size:16px;">点击区域，点亮鸟巢看台<br>鼠标划过，荧光棒依次亮起</p>
+        <div style="display:flex;gap:12px;justify-content:center;margin-bottom:20px;flex-wrap:wrap;">
+            <button class="quick-tag light-zone" data-zone="a">A区 看台</button>
+            <button class="quick-tag light-zone" data-zone="b">B区 内场</button>
+            <button class="quick-tag light-zone" data-zone="c">C区 看台</button>
+            <button class="quick-tag" id="light-all" style="background:#ffe666;color:#7b2cbf;">✨ 全场亮灯</button>
+        </div>
+        <div id="sea-container" style="width:100%;height:300px;background:#1a0b2e;border-radius:20px;position:relative;overflow:hidden;">
+            <div class="sea-zone zone-a" data-zone="a"></div>
+            <div class="sea-zone zone-b" data-zone="b"></div>
+            <div class="sea-zone zone-c" data-zone="c"></div>
+        </div>
+    </section>
+
+</div>
+
+<!-- ========== 票根页脚 ========== -->
+<footer class="ticket-footer">
+    <div class="ticket-inner">
+        <div class="ticket-left">
+            <div class="date">2026.03.14 - 03.15</div>
+            <div class="place">北京 · 国家体育场（鸟巢）</div>
+        </div>
+        <div class="barcode">
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div>
+        </div>
+        <div class="ticket-right">
+            <div class="logo">LARS HUANG · 快乐局</div>
+            <div class="sub">OFFICIAL TICKET STUB</div>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // ========== 加载与序章控制 ==========
+    const loadingScreen = document.getElementById('loading-screen');
+    const manifestoScreen = document.getElementById('manifesto-screen');
+    const enterBtn = document.getElementById('enterBtn');
+    const mainContainer = document.getElementById('mainContainer');
+    const line1 = document.getElementById('line1');
+    const line2 = document.getElementById('line2');
+    const line3 = document.getElementById('line3');
+
+    const smiles = document.querySelectorAll('.smile-dot');
+    let smileIndex = 0;
+
+    const lightUp = () => {
+        if (smileIndex < smiles.length) {
+            smiles[smileIndex].classList.add('lit');
+            smileIndex++;
+            setTimeout(lightUp, 500);
+        } else {
+            // ✅ 全部笑脸点亮后，无缝切换：加载屏淡出 + 序章同时淡入
+            loadingScreen.style.opacity = '0';
+            manifestoScreen.classList.add('active');
+            
+            // 加载屏完全淡出后再隐藏DOM
+            setTimeout(() => {
+                loadingScreen.style.display = 'none';
+                startManifesto();
+            }, 800);
+        }
+    };
+
+    window.addEventListener('load', () => {
+        lightUp();
+    });
+
+    // 序章打字机效果
+    function startManifesto() {
+        const text1 = '我是局长Lars';
+        const text2 = '准备好进入快乐局了吗';
+        const text3 = '记得把快乐置顶首位';
+
+        typeWriter(line1, text1, 120, () => {
+            setTimeout(() => {
+                typeWriter(line2, text2, 120, () => {
+                    setTimeout(() => {
+                        typeWriter(line3, text3, 120, () => {
+                            setTimeout(() => {
+                                enterBtn.classList.add('show');
+                            }, 600);
+                        });
+                    }, 500);
+                });
+            }, 500);
+        });
+    }
+
+    // 打字机函数
+    function typeWriter(element, text, speed, callback) {
+        element.classList.add('show');
+        let i = 0;
+        element.textContent = '';
+        const timer = setInterval(() => {
+            if (i < text.length) {
+                element.textContent += text.charAt(i);
+                i++;
+            } else {
+                clearInterval(timer);
+                if (callback) callback();
+            }
+        }, speed);
+    }
+
+    // 进入按钮
+    enterBtn.addEventListener('click', () => {
+        manifestoScreen.style.opacity = '0';
+        // 显示主内容
+        mainContainer.classList.add('show');
+        
+        setTimeout(() => {
+            manifestoScreen.style.display = 'none';
+            // 触发首页滚动动画
+            setTimeout(() => {
+                document.querySelectorAll('.scroll-item').forEach(item => {
+                    item.classList.add('active');
+                });
+            }, 200);
+        }, 600);
+    });
+
+    // ========== 彩纸屑 ==========
+    const confettiBox = document.getElementById('confettiBox');
+    const colors = ['#ffdd44','#c94488','#7b2cbf','#ffffff','#ff88aa'];
+    for(let i=0;i<70;i++){
+        const confetti = document.createElement('div');
+        confetti.classList.add('confetti');
+        confetti.style.left = Math.random()*100+'%';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+        confetti.style.animationDuration = (Math.random()*3+2)+'s';
+        confetti.style.animationDelay = Math.random()*2+'s';
+        confettiBox.appendChild(confetti);
+    }
+
+    // ========== 闪烁星星 ==========
+    const starsBox = document.getElementById('starsBox');
+    for(let i=0;i<100;i++){
+        const star = document.createElement('div');
+        star.classList.add('star');
+        const size = Math.random()*3+1;
+        star.style.width = size+'px';
+        star.style.height = size+'px';
+        star.style.left = Math.random()*100+'%';
+        star.style.top = Math.random()*100+'%';
+        star.style.animationDuration = (Math.random()*5+3)+'s';
+        star.style.animationDelay = Math.random()*2+'s';
+        starsBox.appendChild(star);
+    }
+
+    // ========== 滚动渐入 ==========
+    const scrollItems = document.querySelectorAll('.scroll-item');
+    const observer = new IntersectionObserver((entries)=>{
+        entries.forEach(entry=>{
+            if(entry.isIntersecting){
+                entry.target.classList.add('active');
+            }
+        })
+    },{threshold:0.15});
+    scrollItems.forEach(item=>observer.observe(item));
+        // ========== 情绪安检交互 ==========
+    const emotionBtns = document.querySelectorAll('.emotion-btn');
+    const emotionTip = document.getElementById('emotion-tip');
+    emotionBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            emotionBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            if(btn.dataset.emotion !== 'happy'){
+                emotionTip.style.opacity = '1';
+                setTimeout(()=> emotionTip.style.opacity = '0', 2500);
+            }
+        });
+    });
+
+    // ========== 烦恼粉碎交互 ==========
+    const crushBtn = document.getElementById('crush-btn');
+    const worryInput = document.getElementById('worry-input');
+    const crushEffect = document.getElementById('crush-effect');
+    
+    crushBtn.addEventListener('click', () => {
+        const text = worryInput.value.trim();
+        if(!text) return;
+        
+        // 生成光点粒子
+        for(let i=0;i<15;i++){
+            const particle = document.createElement('div');
+            particle.style.cssText = `
+                position:absolute;
+                left:${40 + Math.random()*20}%;
+                bottom:10px;
+                width:6px;
+                height:6px;
+                border-radius:50%;
+                background:#ffdd44;
+                box-shadow:0 0 8px #ffdd44;
+                opacity:1;
+                transition:all 1.2s ease-out;
+            `;
+            crushEffect.appendChild(particle);
+            
+            setTimeout(()=>{
+                particle.style.bottom = '80px';
+                particle.style.opacity = '0';
+                particle.style.transform = `translateX(${(Math.random()-0.5)*60}px)`;
+            }, 20);
+            
+            setTimeout(()=> particle.remove(), 1300);
+        }
+        
+        worryInput.value = '';
+    });
+
+    // ========== 快乐通行证生成 ==========
+    const generateBtn = document.getElementById('generate-pass');
+    const passResult = document.getElementById('pass-result');
+    
+    generateBtn.addEventListener('click', () => {
+        const name = document.getElementById('pass-name').value.trim() || '快乐制造局成员';
+        const slogan = document.getElementById('pass-slogan').value.trim() || '除了快乐禁止入内';
+        const id = Math.floor(Math.random()*90000 + 10000);
+        
+        document.getElementById('pass-name-show').textContent = name;
+        document.getElementById('pass-slogan-show').textContent = slogan;
+        document.getElementById('pass-id').textContent = id;
+        
+        passResult.style.display = 'block';
+        passResult.style.opacity = '0';
+        passResult.style.transform = 'translateY(20px)';
+        setTimeout(()=>{
+            passResult.style.transition = '0.6s ease';
+            passResult.style.opacity = '1';
+            passResult.style.transform = 'translateY(0)';
+        }, 20);
+    });
+
+    // ========== 九万灯海交互 ==========
+    const zones = document.querySelectorAll('.sea-zone');
+    // 自动生成座位光点
+    zones.forEach(zone => {
+        const cols = zone.classList.contains('zone-b') ? 10 : 6;
+        const rows = zone.classList.contains('zone-b') ? 12 : 8;
+        for(let i=0;i<cols*rows;i++){
+            const dot = document.createElement('div');
+            dot.classList.add('light-dot');
+            zone.appendChild(dot);
+        }
+    });
+
+    // 鼠标划过点亮
+    document.querySelectorAll('.light-dot').forEach(dot => {
+        dot.addEventListener('mouseenter', () => {
+            dot.classList.add('lit');
+            setTimeout(()=> dot.classList.remove('lit'), 800);
+        });
+    });
+
+    // 区域按钮点亮
+    document.querySelectorAll('.light-zone').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const zone = btn.dataset.zone;
+            const dots = document.querySelector(`.zone-${zone}`).querySelectorAll('.light-dot');
+            dots.forEach((dot, i) => {
+                setTimeout(()=> dot.classList.add('lit'), i*15);
+            });
+        });
+    });
+
+    // 全场亮灯
+    document.getElementById('light-all').addEventListener('click', () => {
+        const allDots = document.querySelectorAll('.light-dot');
+        allDots.forEach((dot, i) => {
+            setTimeout(()=> dot.classList.add('lit'), i*8);
+        });
+    });
+
+</script>
+<!-- 背景音乐：黄子弘凡 - 除了快乐禁止入内 -->
+<audio 
+  id="bgMusic" 
+  src="除了快乐禁止入内.mp3" 
+  autoplay 
+  loop 
+  hidden 
+  preload="auto"
+>
+  您的浏览器不支持音频播放功能
+
+
+<script>
+// 兼容处理：解决浏览器默认拦截自动播放的问题
+const bgMusic = document.getElementById('bgMusic');
+
+window.addEventListener('load', () => {
+  // 页面加载后先尝试自动播放
+  bgMusic.play().catch(() => {
+    // 若被浏览器拦截，监听用户第一次点击页面时触发播放
+    document.addEventListener('click', () => {
+      bgMusic.play();
+    }, { once: true });
+  });
+});
+</script>
+
+</body>
+</html>
