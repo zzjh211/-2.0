@@ -4,706 +4,709 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>除了快乐禁止入内｜黄子弘凡</title>
+<!-- v5 地图合规：腾讯地图 GL JS 代理模式，前端零密钥 -->
+<script type="text/javascript">
+    window._TMapSecurityConfig = {
+        serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
+    };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
 <style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    :root{
+        --yellow:#ffe666; --yellow2:#ffd23d; --brand:#f5c903;
+        --pink:#c94488; --purple:#7b2cbf; --deep:#1a0b2e;
+        --ink:#333; --paper:rgba(255,255,255,0.94);
+    }
+    body{
+        background:linear-gradient(135deg,#ffe666,#c94488,#7b2cbf);
+        min-height:100vh;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+        overflow-x:hidden;
+    }
+    a{text-decoration:none;}
+
+    /* ===== 加载屏 ===== */
+    #loading-screen{
+        position:fixed;inset:0;background:#1a0b2e;z-index:9999;
+        display:flex;flex-direction:column;justify-content:center;align-items:center;gap:60px;
+        transition:opacity .8s ease;
+    }
+    .loading-smiles{display:flex;gap:40px;}
+    .smile-dot{
+        width:60px;height:60px;border-radius:50%;background:#332244;
+        position:relative;opacity:.3;transition:all .6s ease;
+    }
+    .smile-dot::before,.smile-dot::after{
+        content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#1a0b2e;top:18px;
+    }
+    .smile-dot::before{left:16px;} .smile-dot::after{right:16px;}
+    .smile-dot.lit{background:#ffdd44;opacity:1;box-shadow:0 0 30px rgba(255,221,68,.7);}
+    .loading-text{color:#ffe666;font-size:18px;letter-spacing:4px;opacity:.8;}
+
+    /* ===== 序章 ===== */
+    #manifesto-screen{
+        position:fixed;inset:0;background:#120820;z-index:9998;
+        display:flex;flex-direction:column;justify-content:center;align-items:center;
+        gap:36px;padding:0 40px;text-align:center;opacity:0;pointer-events:none;transition:opacity .8s ease;
+    }
+    #manifesto-screen.active{opacity:1;pointer-events:auto;}
+    .manifesto-line{
+        font-size:56px;font-weight:900;color:#fff;letter-spacing:6px;
+        opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease;
+    }
+    .manifesto-line.show{opacity:1;transform:translateY(0);}
+    .manifesto-line.highlight{color:#ffe666;}
+    .enter-btn{
+        margin-top:40px;padding:16px 60px;font-size:22px;font-weight:bold;color:#7b2cbf;
+        background:#ffe666;border:none;border-radius:50px;cursor:pointer;opacity:0;
+        transform:translateY(20px);transition:all .4s ease;letter-spacing:4px;font-family:inherit;
+    }
+    .enter-btn.show{opacity:1;transform:translateY(0);}
+    .enter-btn:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(255,230,102,.4);}
+
+    /* ===== 背景装饰 ===== */
+    .confetti-container{position:fixed;inset:0;pointer-events:none;z-index:1;}
+    .confetti{position:absolute;width:10px;height:10px;border-radius:2px;animation:fall linear infinite;}
+    @keyframes fall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+    .stars-container{position:fixed;inset:0;pointer-events:none;z-index:0;}
+    .star{position:absolute;background:#fff;border-radius:50%;animation:twinkle 3s ease-in-out infinite;}
+    @keyframes twinkle{0%,100%{opacity:.3;}50%{opacity:.9;}}
+
+    /* ===== 导航 ===== */
+    nav{position:sticky;top:12px;z-index:99;width:100%;padding:0 16px;}
+    .nav-inner{
+        width:1400px;max-width:100%;margin:0 auto;display:flex;justify-content:center;
+        gap:8px;background:rgba(255,255,255,.94);border-radius:50px;
+        box-shadow:0 6px 24px rgba(0,0,0,.18);padding:12px 16px;flex-wrap:wrap;
+    }
+    .nav-inner a{
+        color:#7b2cbf;text-decoration:none;font-size:15px;font-weight:bold;letter-spacing:1px;
+        padding:7px 13px;border-radius:22px;transition:.3s;white-space:nowrap;
+    }
+    .nav-inner a:hover{background:#7b2cbf;color:#ffe666;transform:translateY(-2px);}
+
+    /* ===== 档案条（含彩蛋徽标） ===== */
+    .profile-bar{width:1400px;max-width:100%;margin:0 auto;padding:12px 24px 0;position:relative;z-index:98;display:flex;justify-content:center;}
+    .profile-chip{
+        display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;
+        background:rgba(26,11,46,.88);border:2px solid rgba(255,230,102,.55);border-radius:50px;
+        padding:9px 20px;color:#ffe666;box-shadow:0 6px 22px rgba(0,0,0,.25);
+    }
+    .emblem{
+        width:42px;height:42px;border-radius:50%;cursor:pointer;user-select:none;
+        background:linear-gradient(135deg,#ffe666,#ffd23d);display:flex;align-items:center;justify-content:center;
+        font-size:22px;box-shadow:0 2px 10px rgba(255,176,58,.5);transition:.2s;flex-shrink:0;
+    }
+    .emblem:active{transform:scale(.88);}
+    .lv-badge{background:linear-gradient(135deg,#ffe666,#ffb03a);color:#7b2cbf;font-weight:900;padding:4px 14px;border-radius:30px;font-size:14px;box-shadow:0 2px 10px rgba(255,176,58,.5);white-space:nowrap;}
+    .who{font-weight:900;letter-spacing:1px;font-size:16px;} .who b{color:#fff;}
+    .exp-wrap{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap;}
+    .exp-bar{width:130px;height:11px;background:rgba(255,255,255,.18);border-radius:11px;overflow:hidden;}
+    .exp-fill{height:100%;width:0;background:linear-gradient(90deg,#ff88aa,#ffe666);border-radius:11px;transition:width .6s ease;}
+    .profile-chip button{background:transparent;border:1px solid rgba(255,230,102,.65);color:#ffe666;border-radius:30px;padding:5px 14px;cursor:pointer;font-size:13px;transition:.3s;font-family:inherit;}
+    .profile-chip button:hover{background:#ffe666;color:#7b2cbf;}
+
+    /* ===== 内容容器与分区 ===== */
+    .container{width:1400px;max-width:100%;margin:0 auto;padding:30px 24px 60px;position:relative;z-index:2;visibility:hidden;opacity:0;transition:opacity .8s ease;}
+    .container.show{visibility:visible;opacity:1;}
+    .scroll-item{opacity:0;transform:translateY(40px);transition:.8s ease;}
+    .scroll-item.active{opacity:1;transform:translateY(0);}
+    .card{background:var(--paper);border-radius:24px;padding:40px;box-shadow:0 10px 30px rgba(120,20,80,.2);margin-bottom:44px;}
+    .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:8px;}
+    .sec-no{
+        flex-shrink:0;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#7b2cbf,#c94488);
+        color:#ffe666;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;
+        box-shadow:0 4px 12px rgba(123,44,191,.35);
+    }
+    .card h2{color:#7b2cbf;font-size:30px;letter-spacing:2px;}
+    .sec-lead{text-align:center;color:#666;font-size:15px;line-height:1.8;margin:6px auto 26px;max-width:820px;}
+    .divider{height:4px;width:60px;background:linear-gradient(90deg,#ffe666,#c94488);border-radius:2px;margin:12px 0 20px;}
+
+    /* ===== Hero 首页大介绍 ===== */
+    .hero{position:relative;width:100%;min-height:80vh;display:flex;flex-direction:column;justify-content:center;align-items:center;margin-bottom:50px;overflow:hidden;}
+    .hero-center{text-align:center;position:relative;z-index:4;}
+    .hero-title{width:70%;max-width:720px;transition:.4s;} .hero-title:hover{transform:scale(1.04);}
+    .hero-tape{width:48%;max-width:500px;margin-top:14px;transition:.4s;}
+    .hero-side{position:absolute;width:16%;max-width:220px;z-index:3;transition:.4s;animation:floatY 3s ease-in-out infinite;}
+    .hero-chibi{left:3%;bottom:16%;} .hero-burger{right:3%;bottom:16%;}
+    .hero-deco{position:absolute;width:9%;max-width:130px;z-index:2;}
+    .hero-dog{top:14%;right:9%;animation:dogRun 7s ease-in-out infinite;}
+    .hero-mailbox{top:18%;left:9%;}
+    @keyframes floatY{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+    @keyframes dogRun{0%,100%{transform:translateX(0);}50%{transform:translateX(-18px);}}
+    .hero-intro{
+        position:relative;z-index:5;background:rgba(255,255,255,.93);border-radius:24px;
+        padding:26px 34px;max-width:760px;margin:26px auto 0;box-shadow:0 10px 30px rgba(120,20,80,.18);
+    }
+    .hero-intro h1{color:#7b2cbf;font-size:26px;letter-spacing:2px;margin-bottom:12px;}
+    .hero-intro p{color:#444;font-size:16px;line-height:1.9;}
+    .fact-strip{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:20px;}
+    .fact{background:linear-gradient(135deg,#fff6cf,#ffe89a);border-radius:16px;padding:12px 18px;text-align:center;min-width:120px;color:#7b2cbf;box-shadow:0 4px 12px rgba(255,214,77,.35);}
+    .fact .k{font-size:12px;opacity:.8;} .fact .v{font-size:16px;font-weight:900;margin-top:4px;}
+    .quick-tag-group{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:28px 0 8px;z-index:5;position:relative;}
+    .quick-tag{padding:12px 24px;background:rgba(255,255,255,.9);color:#c94488;border-radius:40px;font-weight:bold;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.12);transition:.3s;cursor:pointer;border:none;font-family:inherit;display:inline-block;}
+    .quick-tag:hover{background:#c94488;color:#fff;transform:translateY(-3px);}
+
+    /* ===== 飞舞小汉堡 + 应援浮窗 ===== */
+    .fly-zone{position:fixed;inset:0;pointer-events:none;z-index:60;}
+    .fly-burger{position:absolute;width:46px;height:46px;pointer-events:auto;cursor:pointer;user-select:none;animation:flyFloat linear infinite;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25));transition:transform .2s;}
+    .fly-burger:hover{transform:scale(1.25) rotate(-10deg);}
+    @keyframes flyFloat{0%{transform:translateY(0) rotate(-12deg);}50%{transform:translateY(-26px) rotate(12deg);}100%{transform:translateY(0) rotate(-12deg);}}
+    .cheer-pop{
+        position:fixed;left:50%;bottom:44px;transform:translateX(-50%) translateY(20px);
+        background:linear-gradient(135deg,#fff6cf,#ffe89a);border:3px solid #c94488;border-radius:20px;
+        padding:16px 30px;max-width:80vw;text-align:center;color:#7b2cbf;font-weight:900;font-size:18px;
+        box-shadow:0 10px 30px rgba(120,20,80,.3);z-index:10002;opacity:0;pointer-events:none;transition:.35s;
+    }
+    .cheer-pop.show{opacity:1;transform:translateX(-50%) translateY(0);}
+    .cheer-pop .sub{display:block;font-size:13px;font-weight:normal;color:#c94488;margin-top:6px;}
+    .cheer-pop .pg{display:block;font-size:11px;font-weight:normal;color:#fff;background:rgba(123,44,191,.55);border-radius:20px;padding:2px 12px;margin:8px auto 0;width:max-content;letter-spacing:1px;}
+
+    /* ===== 翻转档案卡 ===== */
+    .flip-wrap{display:flex;gap:30px;flex-wrap:wrap;justify-content:center;align-items:stretch;}
+    .flip-card{width:300px;height:420px;perspective:1200px;cursor:pointer;flex-shrink:0;}
+    .flip-inner{position:relative;width:100%;height:100%;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d;}
+    .flip-card.flipped .flip-inner{transform:rotateY(180deg);}
+    .flip-face{
+        position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;padding:22px;
+        box-shadow:0 10px 30px rgba(120,20,80,.24);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    }
+    .flip-front{background:linear-gradient(160deg,#fff3c4,#ffe666);color:#7b2cbf;}
+    .flip-front img{width:78%;height:74%;object-fit:contain;}
+    .flip-front .nm{font-size:22px;font-weight:900;letter-spacing:2px;margin-top:6px;}
+    .flip-front .tip{font-size:12px;opacity:.7;margin-top:8px;}
+    .flip-back{background:linear-gradient(160deg,#7b2cbf,#c94488);color:#fff;transform:rotateY(180deg);justify-content:flex-start;overflow:auto;}
+    .flip-back h3{font-size:20px;margin-bottom:14px;color:#ffe666;letter-spacing:2px;}
+    .info-row{width:100%;display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.28);}
+    .info-row .k{opacity:.8;} .info-row .v{font-weight:bold;text-align:right;}
+    .flip-back .quote{font-size:13px;font-style:italic;opacity:.9;margin-top:14px;line-height:1.6;}
+    .birth-box{
+        flex:1;min-width:260px;max-width:360px;background:linear-gradient(160deg,#fff3c4,#ffe666);
+        border-radius:22px;padding:28px;text-align:center;color:#7b2cbf;box-shadow:0 10px 30px rgba(120,20,80,.2);
+        display:flex;flex-direction:column;justify-content:center;
+    }
+    .birth-box .big{font-size:66px;font-weight:900;line-height:1;color:#c94488;}
+    .birth-box .unit{font-size:16px;margin:6px 0 14px;}
+    .birth-box .date{font-size:18px;font-weight:900;letter-spacing:2px;}
+    .birth-box .note{font-size:13px;opacity:.75;margin-top:10px;line-height:1.6;}
+    .badge-wall{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:24px;}
+    .badge{width:100px;padding:12px 6px;border-radius:16px;text-align:center;background:linear-gradient(135deg,#fff3c4,#ffe666);color:#7b2cbf;box-shadow:0 4px 14px rgba(255,214,77,.4);}
+    .badge .ico{font-size:26px;} .badge .nm{font-size:12px;font-weight:bold;margin-top:5px;} .badge .cond{font-size:10px;opacity:.75;margin-top:3px;line-height:1.3;}
+    .badge.locked{background:#efe7f5;color:#a99bb5;box-shadow:none;filter:grayscale(1);opacity:.7;}
+
+    /* ===== 互动分区卡片 ===== */
+    .fun-block{background:rgba(255,255,255,.72);border:2px solid #e8d9f2;border-radius:24px;padding:24px;margin-bottom:22px;}
+    .fun-head{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-bottom:18px;}
+    .fun-head .fi{font-size:24px;line-height:1;}
+    .fun-head h3{margin:0;color:#c94488;font-size:19px;font-weight:900;}
+    .fun-head .sub{color:#7b2cbf;font-size:13px;opacity:.8;}
+
+    /* ===== 打卡 ===== */
+    .checkin-hero{display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:center;background:linear-gradient(135deg,#7b2cbf,#c94488);border-radius:22px;padding:24px 30px;color:#fff;margin-bottom:24px;}
+    .checkin-main{text-align:center;min-width:200px;}
+    .checkin-btn{background:linear-gradient(135deg,#ffe666,#ffd23d);color:#7b2cbf;border:none;border-radius:50px;padding:16px 40px;font-size:20px;font-weight:900;letter-spacing:2px;cursor:pointer;box-shadow:0 8px 24px rgba(255,210,61,.45);transition:.3s;font-family:inherit;}
+    .checkin-btn:hover{transform:translateY(-4px);}
+    .checkin-btn.done{background:rgba(255,255,255,.22);color:#ffe666;box-shadow:none;cursor:default;transform:none;}
+    .checkin-hint{font-size:13px;opacity:.9;margin-top:10px;min-height:18px;}
+    .stat-grid{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+    .stat-box{background:rgba(255,255,255,.92);border-radius:18px;padding:14px 20px;text-align:center;min-width:100px;color:#7b2cbf;}
+    .stat-box .num{font-size:28px;font-weight:900;color:#c94488;} .stat-box .label{font-size:12px;margin-top:4px;opacity:.85;}
+    .calendar{background:#fff;border-radius:20px;padding:22px;max-width:540px;margin:0 auto 10px;}
+    .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;color:#7b2cbf;font-weight:bold;}
+    .cal-head button{background:#f3e9fb;border:none;border-radius:10px;padding:6px 12px;cursor:pointer;color:#7b2cbf;font-weight:bold;font-size:14px;font-family:inherit;}
+    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;}
+    .cal-dow{font-size:12px;color:#c94488;font-weight:bold;padding:4px 0;}
+    .cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:13px;color:#555;background:#faf5fd;}
+    .cal-day.empty{background:transparent;}
+    .cal-day.done{background:linear-gradient(135deg,#ffe666,#ffd23d);color:#7b2cbf;font-weight:900;box-shadow:0 2px 8px rgba(255,210,61,.5);}
+    .cal-day.today{outline:2px solid #c94488;outline-offset:-2px;}
+
+    /* ===== 时间轴 ===== */
+    .filters{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px;}
+    .filter-btn{padding:9px 18px;border-radius:30px;border:2px solid #d4b8e6;background:#fff;color:#7b2cbf;font-weight:bold;cursor:pointer;transition:.3s;font-family:inherit;font-size:14px;}
+    .filter-btn.active,.filter-btn:hover{background:#7b2cbf;color:#ffe666;border-color:#7b2cbf;}
+    .timeline{position:relative;max-width:820px;margin:0 auto;padding-left:36px;}
+    .timeline::before{content:"";position:absolute;left:12px;top:6px;bottom:6px;width:3px;background:linear-gradient(#ffe666,#c94488,#7b2cbf);border-radius:2px;}
+    .tl-item{position:relative;margin-bottom:18px;background:#fff;border-radius:16px;padding:16px 20px;box-shadow:0 4px 14px rgba(120,20,80,.12);}
+    .tl-item::before{content:"";position:absolute;left:-30px;top:20px;width:14px;height:14px;border-radius:50%;background:#c94488;box-shadow:0 0 0 4px #fff,0 0 0 6px #ffe666;}
+    .tl-date{font-size:13px;color:#c94488;font-weight:900;letter-spacing:1px;}
+    .tl-cat{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;margin-left:8px;color:#fff;}
+    .tl-title{font-size:17px;color:#7b2cbf;font-weight:bold;margin-top:6px;}
+    .tl-desc{font-size:13px;color:#666;margin-top:4px;line-height:1.6;}
+    .tl-empty{text-align:center;color:#999;padding:40px 0;}
+    .random-bar{text-align:center;margin:8px 0 18px;}
+    .random-bar .result{display:inline-block;margin-top:12px;padding:12px 22px;background:linear-gradient(135deg,#fff3c4,#ffe666);border-radius:16px;color:#7b2cbf;font-weight:bold;box-shadow:0 4px 12px rgba(255,214,77,.4);}
+
+    /* ===== 穿搭抽卡 ===== */
+    .gacha-stage{max-width:520px;margin:0 auto 20px;min-height:270px;border-radius:22px;background:radial-gradient(circle at 50% 40%,#5a2a8c,#1a0b2e 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffe666;padding:24px;position:relative;overflow:hidden;}
+    .gacha-card{width:150px;height:206px;border-radius:16px;background:#fff;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:cardIn .6s cubic-bezier(.2,1.4,.4,1);text-align:center;}
+    .gacha-card img{width:100%;height:150px;object-fit:cover;border-radius:10px;background:#faf5fd;}
+    .gacha-card .cn{font-size:13px;color:#7b2cbf;font-weight:900;margin-top:6px;} .gacha-card .rr{font-size:12px;font-weight:bold;margin-top:2px;}
+    .gacha-card.r-n{outline:3px solid #b9c2cc;} .gacha-card.r-r{outline:3px solid #4aa3ff;box-shadow:0 0 24px rgba(74,163,255,.6);}
+    .gacha-card.r-sr{outline:3px solid #c05cff;box-shadow:0 0 28px rgba(192,92,255,.7);} .gacha-card.r-ssr{outline:3px solid #ffb03a;box-shadow:0 0 36px rgba(255,176,58,.85);}
+    @keyframes cardIn{from{opacity:0;transform:perspective(700px) rotateY(90deg) scale(.7);}to{opacity:1;transform:perspective(700px) rotateY(0) scale(1);}}
+    .gacha-msg{margin-top:14px;font-size:15px;}
+    .collection{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:560px;margin:0 auto;}
+    .collect-card{border-radius:14px;background:#fff;padding:10px;text-align:center;transition:.3s;box-shadow:0 4px 12px rgba(120,20,80,.15);}
+    .collect-card img{width:100%;height:110px;object-fit:cover;border-radius:10px;background:#faf5fd;}
+    .collect-card .cn{font-size:13px;font-weight:bold;color:#7b2cbf;margin-top:6px;} .collect-card .rr{font-size:11px;font-weight:bold;}
+    .collect-card.locked img{filter:grayscale(1) brightness(1.6);opacity:.35;}
+    .collect-card.locked .cn,.collect-card.locked .rr{color:#b9aec4;}
+
+    /* ===== 随机互动小狗汉堡 ===== */
+    .buddy-zone{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;}
+    .buddy{position:relative;cursor:pointer;transition:.3s;user-select:none;}
+    .buddy img{width:110px;height:110px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.2));}
+    .buddy:hover{transform:translateY(-8px) rotate(-6deg);}
+    .buddy .name{text-align:center;color:#7b2cbf;font-weight:bold;font-size:14px;margin-top:4px;}
+    .buddy-bubble{max-width:640px;margin:0 auto;min-height:52px;padding:14px 22px;background:linear-gradient(135deg,#fff3c4,#ffe666);border-radius:18px;color:#7b2cbf;text-align:center;font-weight:bold;font-size:16px;box-shadow:0 4px 14px rgba(255,214,77,.4);}
+
+    /* ===== 情绪/烦恼/通行证 ===== */
+    .mini-center{text-align:center;}
+    .ticket-pass{background:#f5ecd7;padding:24px 28px;border-radius:12px;position:relative;box-shadow:0 6px 20px rgba(123,44,191,.15);}
+    .ticket-pass::before{content:"";position:absolute;top:-8px;left:0;width:100%;height:8px;background:radial-gradient(circle at 8px 8px,#f5ecd7 6px,transparent 7px);background-size:16px 8px;background-repeat:repeat-x;}
+    .pass-form{max-width:360px;margin:0 auto 18px;}
+    .pass-form input,.pass-form select{padding:12px 16px;border:2px solid #d4b8e6;border-radius:16px;font-size:15px;outline:none;font-family:inherit;color:#7b2cbf;}
+    .barcode{display:flex;align-items:flex-end;gap:3px;height:50px;}
+    .bar{width:3px;background:#7b2cbf;border-radius:2px;}
+    .bar:nth-child(odd){height:100%;} .bar:nth-child(even){height:60%;} .bar:nth-child(3n){height:80%;} .bar:nth-child(5n){height:40%;}
+
+    /* ===== 灯海 ===== */
+    .sea-zone{position:absolute;display:grid;gap:6px;padding:20px;}
+    .zone-a{left:5%;top:20%;width:25%;height:60%;grid-template-columns:repeat(6,1fr);}
+    .zone-b{left:30%;top:10%;width:40%;height:80%;grid-template-columns:repeat(10,1fr);}
+    .zone-c{right:5%;top:20%;width:25%;height:60%;grid-template-columns:repeat(6,1fr);}
+    .light-dot{width:8px;height:8px;border-radius:50%;background:#332244;transition:all .3s ease;cursor:pointer;}
+    .light-dot.lit{background:#ffdd44;box-shadow:0 0 10px rgba(255,221,68,.8);}
+    .light-dot:hover{transform:scale(1.3);}
+
+    /* ===== 足迹地图 ===== */
+    .city-select-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;}
+    .city-select-row select,.city-select-row input{padding:12px 16px;border:2px solid #d4b8e6;border-radius:16px;font-size:15px;color:#7b2cbf;outline:none;font-family:inherit;background:#fff;}
+    .city-select-row input{min-width:180px;flex:0 1 220px;}
+    .city-select-row select:focus,.city-select-row input:focus{border-color:#c94488;}
+    .city-hint{text-align:center;color:#7b2cbf;font-size:12px;opacity:.8;margin:-6px 0 18px;}
+    .city-select-row button{background:#7b2cbf;color:#ffe666;border:none;border-radius:16px;padding:12px 24px;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit;}
+    .footprint-stage{width:100%;height:320px;border-radius:20px;overflow:hidden;background:#1a0b2e;position:relative;display:flex;align-items:center;justify-content:center;}
+    #tmap-container{position:absolute;inset:0;}
+    .map-fallback{position:absolute;inset:0;width:100%;height:100%;display:none;background:radial-gradient(circle at 50% 50%,#2b1550,#120820 72%);}
+    .map-fallback svg{width:100%;height:100%;}
+    .fb-tip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);color:#ffe666;font-size:12px;opacity:.75;text-align:center;width:90%;}
+    .city-pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px;}
+    .city-pill{background:rgba(123,44,191,.12);border:1px solid #d4b8e6;color:#7b2cbf;padding:6px 14px;border-radius:30px;font-size:13px;font-weight:bold;}
+    .city-pill.mine{background:#ffe666;border-color:#ffe666;color:#7b2cbf;}
+
+    /* ===== 彩蛋系统 ===== */
+    .egg-hint{
+        background:linear-gradient(135deg,#1a0b2e,#3a1a5c);border:2px dashed rgba(255,230,102,.5);
+        border-radius:20px;padding:22px;color:#ffe666;text-align:center;margin-top:22px;
+    }
+    .egg-hint .big{font-size:22px;font-weight:900;letter-spacing:2px;}
+    .egg-hint .desc{font-size:14px;opacity:.85;margin-top:10px;line-height:1.8;}
+    .egg-hint button{background:#ffe666;color:#7b2cbf;border:none;border-radius:30px;padding:9px 22px;font-weight:bold;cursor:pointer;margin-top:14px;font-family:inherit;}
+    .egg-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:24px;}
+    .egg-cell{
+        aspect-ratio:1;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+        background:#e8e0ee;color:#a99bb5;transition:.5s;text-align:center;padding:6px;
+    }
+    .egg-cell .ico{font-size:26px;filter:grayscale(1);transition:.5s;}
+    .egg-cell .lbl{font-size:11px;font-weight:bold;margin-top:6px;}
+    .egg-cell.unlocked{background:linear-gradient(135deg,#ffe666,#ffb03a);color:#7b2cbf;box-shadow:0 4px 16px rgba(255,176,58,.5);}
+    .egg-cell.unlocked .ico{filter:none;}
+    .egg-final{text-align:center;color:#ffe666;font-weight:900;font-size:18px;margin-top:18px;min-height:26px;}
+
+    /* ===== 页脚票根 ===== */
+    .ticket-footer{width:100%;background:#f5ecd7;position:relative;margin-top:40px;padding:30px 40px 26px;}
+    .ticket-footer::before{content:"";position:absolute;top:-12px;left:0;width:100%;height:12px;background:radial-gradient(circle at 10px 12px,#f5ecd7 8px,transparent 9px);background-size:20px 12px;background-repeat:repeat-x;}
+    .ticket-inner{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;}
+    .ticket-left{color:#7b2cbf;font-weight:bold;line-height:1.6;}
+    .ticket-left .date{font-size:20px;letter-spacing:2px;} .ticket-left .place{font-size:15px;opacity:.8;}
+    .ticket-right{text-align:right;color:#7b2cbf;line-height:1.6;}
+    .ticket-right .logo{font-size:20px;font-weight:900;letter-spacing:2px;} .ticket-right .sub{font-size:13px;opacity:.7;}
+
+    /* ===== 提示 ===== */
+    .toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:rgba(26,11,46,.95);color:#ffe666;border:2px solid #ffe666;padding:12px 26px;border-radius:40px;font-weight:bold;font-size:15px;z-index:10001;opacity:0;pointer-events:none;transition:.35s;box-shadow:0 6px 24px rgba(0,0,0,.3);}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+    /* ===== 响应式 ===== */
+    @media(max-width:1100px){
+        .hero-side{width:22%;} .hero-deco{width:12%;} .manifesto-line{font-size:42px;}
+    }
+    @media(max-width:820px){
+        .collection{grid-template-columns:repeat(2,1fr);}
+        .egg-grid{grid-template-columns:repeat(3,1fr);}
+        .quick-tag-group{gap:10px;} .quick-tag{font-size:14px;padding:10px 16px;}
+        .nav-inner{gap:4px;} .nav-inner a{font-size:13px;padding:6px 10px;}
+        .manifesto-line{font-size:30px;letter-spacing:3px;} .enter-btn{font-size:18px;padding:14px 40px;}
+        .ticket-inner{flex-direction:column;text-align:center;} .ticket-right{text-align:center;}
+        .pass-form{grid-template-columns:1fr;} .pass-form .full{grid-column:1;}
+        .card{padding:24px 18px;}
     }
 
-    html {
-        scroll-behavior: smooth;
+    /* ===== 04 影像馆 ===== */
+    .media-filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 8px;}
+    .media-filters .filter-btn{font-size:13px;padding:7px 15px;}
+    .media-group-label{text-align:center;color:#c94488;font-weight:900;font-size:14px;margin:16px 0 8px;letter-spacing:1px;}
+    .media-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+    .media-card{
+        background:linear-gradient(155deg,#fff,#fff7e0);border:2px solid #ffe666;border-radius:18px;
+        padding:18px;cursor:pointer;transition:.28s;position:relative;overflow:hidden;
+        display:flex;flex-direction:column;min-height:168px;box-shadow:0 6px 16px rgba(120,20,80,.1);
     }
+    .media-card:hover{transform:translateY(-6px);box-shadow:0 12px 26px rgba(123,44,191,.28);border-color:#c94488;}
+    .media-plat{
+        align-self:flex-start;font-size:12px;font-weight:900;color:#fff;padding:3px 11px;border-radius:20px;
+        background:linear-gradient(135deg,#c94488,#7b2cbf);letter-spacing:1px;
+    }
+    .media-card h4{color:#7b2cbf;font-size:18px;margin:12px 0 6px;line-height:1.35;}
+    .media-year{color:#c94488;font-size:13px;font-weight:900;}
+    .media-meta{color:#666;font-size:12px;margin-top:auto;line-height:1.6;padding-top:10px;}
+    .media-cat{position:absolute;right:12px;top:12px;font-size:20px;opacity:.85;}
+    .media-empty{grid-column:1/-1;text-align:center;color:#999;padding:30px;font-size:15px;}
 
-    body {
-        background: linear-gradient(135deg, #ffe666, #c94488, #7b2cbf);
-        min-height: 100vh;
-        font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
-        overflow-x: hidden;
+    /* ===== 弹窗（影像馆详情 / 照片灯箱） ===== */
+    .modal-mask{
+        position:fixed;inset:0;background:rgba(18,8,32,.82);z-index:1000;display:none;
+        align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(4px);
     }
+    .modal-mask.open{display:flex;}
+    .modal-box{
+        background:linear-gradient(160deg,#fff,#fff6dd);border-radius:24px;max-width:520px;width:100%;
+        padding:32px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.5);
+        max-height:88vh;overflow-y:auto;animation:modalIn .3s ease;
+    }
+    @keyframes modalIn{from{transform:scale(.85);opacity:0;}to{transform:scale(1);opacity:1;}}
+    .modal-close{
+        position:absolute;right:16px;top:14px;width:34px;height:34px;border-radius:50%;
+        background:#7b2cbf;color:#ffe666;border:none;font-size:20px;cursor:pointer;line-height:1;
+    }
+    .modal-tag{display:inline-block;font-size:12px;font-weight:900;color:#fff;background:linear-gradient(135deg,#c94488,#7b2cbf);padding:4px 12px;border-radius:20px;}
+    .modal-box h3{color:#7b2cbf;font-size:24px;margin:14px 0 10px;}
+    .modal-box p{color:#555;font-size:15px;line-height:1.9;margin:8px 0;}
+    .modal-info{background:rgba(255,230,102,.42);border-radius:14px;padding:14px 18px;margin:16px 0;font-size:14px;color:#5a3a00;line-height:1.9;}
+    .modal-link{
+        display:inline-block;margin-top:10px;background:linear-gradient(135deg,#ffe666,#ffd23d);color:#7b2cbf;
+        font-weight:900;font-size:15px;padding:12px 26px;border-radius:30px;box-shadow:0 6px 18px rgba(255,210,61,.5);
+        transition:.25s;
+    }
+    .modal-link:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(255,210,61,.65);}
+    .modal-box.photo{background:transparent;box-shadow:none;padding:0;text-align:center;}
+    .modal-box.photo img{max-width:100%;max-height:70vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+    .photo-cap{color:#ffe666;font-size:14px;margin-top:14px;text-shadow:0 2px 6px #000;}
+    .photo-note-card{display:none;max-width:560px;margin:14px auto 0;background:linear-gradient(160deg,#fffdf5,#fff3d6);border-radius:16px;padding:16px 20px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.35);}    .photo-note-card.show{display:block;}    .photo-note-card .pn-src{color:#c94488;font-size:12px;font-weight:900;letter-spacing:1px;margin-bottom:7px;}    .photo-note-card .pn-body{color:#5a4a35;font-size:14px;line-height:1.85;white-space:pre-line;}
 
-    /* ========== 加载屏：亮灯仪式 ========== */
-    #loading-screen {
-        position: fixed;
-        inset: 0;
-        background: #1a0b2e;
-        z-index: 9999;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        gap: 60px;
-        transition: opacity 0.8s ease;
+    /* ===== 05 照片墙 ===== */
+    .photo-toolbar{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:6px 0 18px;}
+    .photo-toolbar button{
+        background:linear-gradient(135deg,#ffe666,#ffd23d);color:#7b2cbf;border:none;border-radius:30px;
+        padding:11px 24px;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 5px 16px rgba(255,210,61,.45);
+        transition:.25s;font-family:inherit;
     }
-
-    .loading-smiles {
-        display: flex;
-        gap: 40px;
+    .photo-toolbar button:hover{transform:translateY(-3px);box-shadow:0 9px 22px rgba(255,210,61,.6);}
+    .photo-toolbar .alt{background:rgba(255,255,255,.85);color:#c94488;border:2px solid #c94488;box-shadow:none;}
+    /* 参考演唱会 VCR：钉满拍立得的软木板 + 彩色三角旗 */
+    .photo-filters{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 16px;}
+    .photo-filters button{
+        background:rgba(255,255,255,.86);border:2px solid #d4b8e6;color:#7b2cbf;border-radius:12px;
+        padding:8px 18px;font-size:14px;font-weight:900;cursor:pointer;transition:.25s;font-family:inherit;
     }
-
-    .smile-dot {
-        width: 60px;
-        height: 60px;
-        border-radius: 50%;
-        background: #332244;
-        position: relative;
-        opacity: 0.3;
-        transition: all 0.6s ease;
-    }
-
-    .smile-dot::before,
-    .smile-dot::after {
-        content: "";
-        position: absolute;
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #1a0b2e;
-        top: 18px;
-    }
-
-    .smile-dot::before { left: 16px; }
-    .smile-dot::after { right: 16px; }
-
-    .smile-dot.lit {
-        background: #ffdd44;
-        opacity: 1;
-        box-shadow: 0 0 30px rgba(255, 221, 68, 0.7);
-    }
-
-    .loading-text {
-        color: #ffe666;
-        font-size: 18px;
-        letter-spacing: 4px;
-        opacity: 0.8;
-    }
-
-    /* ========== 序章 Manifesto ========== */
-    #manifesto-screen {
-        position: fixed;
-        inset: 0;
-        background: #120820;
-        z-index: 9998;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        gap: 36px;
-        padding: 0 40px;
-        text-align: center;
-        opacity: 0; /* 初始透明，和加载屏重叠过渡 */
-        pointer-events: none; /* 初始不可点击 */
-        transition: opacity 0.8s ease;
-    }
-
-    #manifesto-screen.active {
-        opacity: 1;
-        pointer-events: auto;
-    }
-
-    .manifesto-line {
-        font-size: 56px;
-        font-weight: 900;
-        color: #fff;
-        letter-spacing: 6px;
-        opacity: 0;
-        transform: translateY(20px);
-        transition: opacity 0.6s ease, transform 0.6s ease;
-    }
-
-    .manifesto-line.show {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    .manifesto-line.highlight {
-        color: #ffe666;
-    }
-
-    .enter-btn {
-        margin-top: 40px;
-        padding: 16px 60px;
-        font-size: 22px;
-        font-weight: bold;
-        color: #7b2cbf;
-        background: #ffe666;
-        border: none;
-        border-radius: 50px;
-        cursor: pointer;
-        opacity: 0;
-        transform: translateY(20px);
-        transition: all 0.4s ease;
-        letter-spacing: 4px;
-    }
-
-    .enter-btn.show {
-        opacity: 1;
-        transform: translateY(0);
-    }
-
-    .enter-btn:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 24px rgba(255, 230, 102, 0.4);
-    }
-
-    /* ========== 彩纸屑动画 ========== */
-    .confetti-container {
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-        z-index: 1;
-    }
-    .confetti {
-        position: absolute;
-        width: 10px;
-        height: 10px;
-        border-radius: 2px;
-        animation: fall linear infinite;
-    }
-    @keyframes fall {
-        0% {transform: translateY(-20px) rotate(0deg);opacity: 1;}
-        100% {transform: translateY(100vh) rotate(720deg);opacity: 0;}
-    }
-
-    /* ========== 闪烁星星背景 ========== */
-    .stars-container {
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-        z-index: 0;
-    }
-    .star {
-        position: absolute;
-        background-color: #ffffff;
-        border-radius: 50%;
-        animation: twinkle 3s ease-in-out infinite;
-    }
-    @keyframes twinkle {
-        0%,100% { opacity:0.3; }
-        50% { opacity:0.9; }
-    }
-
-    /* ========== 顶部导航栏 ========== */
-    nav {
-        position: sticky;
-        top: 12px;
-        z-index: 99;
-        width: 100%;
-        padding:0 20px;
-    }
-    .nav-inner {
-        width:1400px;
-        max-width:100%;
-        margin:0 auto;
-        display:flex;
-        justify-content:center;
-        gap:50px;
-        background:rgba(255,255,255,0.92);
-        border-radius:50px;
-        box-shadow:0 6px 24px rgba(0,0,0,0.18);
-        padding:14px 20px;
-    }
-    .nav-inner a {
-        color:#7b2cbf;
-        text-decoration:none;
-        font-size:18px;
-        font-weight:bold;
-        letter-spacing:2px;
-        padding:6px 14px;
-        border-radius:22px;
-        transition:0.3s;
-    }
-    .nav-inner a:hover{
-        background:#7b2cbf;
-        color:#ffe666;
-        transform:translateY(-2px);
-    }
-
-    .container {
-        width:1400px;
-        max-width:100%;
-        margin:0 auto;
-        padding:30px 24px 60px;
+    .photo-filters button.active,.photo-filters button:hover{background:#c94488;border-color:#c94488;color:#fff;transform:translateY(-2px);}
+    .photo-board{
         position:relative;
-        z-index:2;
-        visibility: hidden; /* 初始隐藏，彻底防止泄露 */
-        opacity: 0;
-        transition: opacity 0.8s ease;
-    }
-
-    .container.show {
-        visibility: visible;
-        opacity: 1;
-    }
-
-    .scroll-item {
-        opacity:0;
-        transform:translateY(40px);
-        transition:0.8s ease;
-    }
-    .scroll-item.active{
-        opacity:1;
-        transform:translateY(0);
-    }
-
-    /* ========== Hero首页主视觉 ========== */
-    .hero {
-        position:relative;
-        width:100%;
-        min-height:85vh;
-        display:flex;
-        flex-direction:column;
-        justify-content:center;
-        align-items:center;
-        margin-bottom:60px;
+        background:
+            repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 2px,transparent 2px 7px),
+            repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 2px,transparent 2px 7px),
+            linear-gradient(140deg,#cdb2e0,#ad8ccc 55%,#9674bc);
+        border:14px solid #8b5e34;border-radius:18px;padding:52px 18px 20px;
+        box-shadow:inset 0 0 70px rgba(70,30,100,.42),0 12px 34px rgba(0,0,0,.3);
         overflow:hidden;
     }
+    .board-bunting{position:absolute;top:0;left:0;right:0;height:56px;z-index:4;pointer-events:none;}
+    .board-bunting::before{content:"";position:absolute;top:3px;left:0;right:0;height:2px;background:rgba(255,255,255,.8);}
+    .board-bunting i{position:absolute;top:4px;width:0;height:0;border-left:21px solid transparent;border-right:21px solid transparent;border-top:40px solid var(--c);filter:drop-shadow(0 3px 3px rgba(0,0,0,.25));}
+    .polaroid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:0;padding:6px;justify-items:center;position:relative;z-index:1;}
+    .polaroid{
+        background:#fff;padding:7px 7px 25px;border-radius:2px;cursor:pointer;
+        box-shadow:0 4px 12px rgba(0,0,0,.38);position:relative;
+        transform:rotate(var(--r,0deg)) scale(var(--s,1));
+        margin:-10px -6px;width:100%;max-width:156px;
+        transition:transform .24s,box-shadow .24s;
+    }
+    .polaroid:hover{transform:rotate(0deg) scale(1.14) translateY(-8px);z-index:30!important;box-shadow:0 16px 34px rgba(0,0,0,.55);}
+    .polaroid img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:1px;display:block;background:#eee;}
+    .polaroid .pin{
+        position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:15px;height:15px;border-radius:50%;
+        background:var(--pin,#ff9db4);box-shadow:0 2px 4px rgba(0,0,0,.4),inset -2px -2px 3px rgba(0,0,0,.16);
+    }
+    .polaroid .cap{position:absolute;bottom:5px;left:0;right:0;text-align:center;font-size:11px;color:#6a3f8f;font-weight:900;font-family:"Comic Sans MS","Microsoft YaHei",cursive;white-space:nowrap;overflow:hidden;}
+    .photo-note{text-align:center;color:#fff1c9;font-size:13px;margin-top:16px;font-weight:700;text-shadow:0 2px 5px rgba(0,0,0,.5);}
 
-    .hero-center{
-        text-align:center;
-        position:relative;
-        z-index:4;
+    /* ===== 06 倾听我 ===== */
+    .letter-list{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
+    .letter{
+        background:linear-gradient(150deg,#fffdf5,#fff2cf);border-radius:16px;padding:22px 24px;
+        cursor:pointer;transition:.25s;position:relative;border:1px solid #f0dc9a;box-shadow:0 5px 14px rgba(120,80,20,.1);
     }
-    .hero-title{
-        width:72%;
-        max-width:740px;
-        margin:0 auto 26px;
-        transition:0.4s;
+    .letter:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(120,80,20,.22);}
+    .letter-seal{
+        position:absolute;right:18px;top:18px;width:42px;height:42px;border-radius:50%;
+        background:radial-gradient(circle at 35% 30%,#ff88aa,#c94488);color:#fff;display:flex;align-items:center;justify-content:center;
+        font-size:20px;box-shadow:0 3px 8px rgba(201,68,136,.4);
     }
-    .hero-title:hover{ transform:scale(1.04); }
-    .hero-tape{
-        width:52%;
-        max-width:520px;
-        transition:0.4s;
-    }
-    .hero-tape:hover{ transform:scale(1.05); }
+    .letter-src{color:#c94488;font-size:13px;font-weight:900;letter-spacing:1px;padding-right:50px;}
+    .letter-body{color:#555;font-size:14.5px;line-height:1.95;margin-top:12px;max-height:66px;overflow:hidden;transition:max-height .4s ease;position:relative;}
+    .letter-body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:28px;background:linear-gradient(transparent,#fff6dd);}
+    .letter.open .letter-body{max-height:600px;}
+    .letter.open .letter-body::after{display:none;}
+    .letter-more{color:#7b2cbf;font-size:13px;font-weight:900;margin-top:10px;display:inline-block;}
+    .letter-date{color:#999;font-size:12px;margin-top:10px;}
 
-    /* 两侧角色图片 —— chibi和burger共用同一个漂浮动画 */
-    .hero-side{
-        position:absolute;
-        width:17%;
-        max-width:240px;
-        z-index:3;
-        transition:0.4s;
-        animation:floatY 3s ease-in-out infinite;
+    @media(max-width:1100px){
+        .media-grid{grid-template-columns:repeat(3,1fr);} .polaroid-grid{grid-template-columns:repeat(auto-fill,minmax(106px,1fr));}
     }
-    .hero-chibi{
-        left:4%;
-        bottom:14%;
-    }
-    .hero-burger{
-        right:4%;
-        bottom:14%;
-    }
-
-    /* 角落装饰图片 */
-    .hero-deco{
-        position:absolute;
-        width:9%;
-        max-width:130px;
-        z-index:2;
-    }
-    .hero-dog{
-        top:12%;
-        right:10%;
-        animation:dogRun 7s ease-in-out infinite;
-    }
-    .hero-mailbox{
-        top:16%;
-        left:10%;
+    @media(max-width:820px){
+        .media-grid{grid-template-columns:repeat(2,1fr);} .polaroid-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));}
+        .polaroid{margin:-6px -3px;padding:5px 5px 21px;} .polaroid .cap{font-size:9px;}
+        .photo-board{padding:44px 10px 14px;border-width:9px;}
+        .letter-list{grid-template-columns:1fr;} .modal-box{padding:24px 18px;}
     }
 
-    @keyframes floatY{
-        0%,100%{transform:translateY(0);}
-        50%{transform:translateY(-12px);}
-    }
-    @keyframes dogRun{
-        0%,100%{transform:translateX(0);}
-        50%{transform:translateX(-18px);}
-    }
+    /* ============================================================
+       v8 游戏手柄交互外壳 —— 仅改变外观，不触碰任何业务 id / 事件
+       母题：鸟巢 OPEN WORLD「放大的游戏机手柄」主舞台
+       ============================================================ */
+    /* --- 开机加载：手柄按键依次点亮 --- */
+    #loading-screen{gap:34px;}
+    .loading-smiles{gap:14px;padding:26px 34px;border-radius:46px;
+        background:linear-gradient(160deg,#3a2159,#1c0d33);border:3px solid #6b3fa0;
+        box-shadow:0 12px 30px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.12);}
+    .smile-dot{width:36px;height:36px;border-radius:50%;}
+    .smile-dot:nth-child(1),.smile-dot:nth-child(2){background:#3a2a4a;}
+    .smile-dot:nth-child(3){width:46px;height:46px;margin:0 8px;background:#3a2a4a;}
+    .smile-dot:nth-child(4),.smile-dot:nth-child(5){background:#3a2a4a;}
+    .smile-dot.lit{background:#ffe666;box-shadow:0 0 20px rgba(255,230,102,.75);}
+    .loading-text::before{content:"◉ OPEN WORLD  ";color:#c94488;}
+    .loading-text{font-size:15px;letter-spacing:3px;}
 
-    /* =========首页快捷标签按钮组========= */
-    .quick-tag-group{
-        display:flex;
-        gap:16px;
-        flex-wrap:wrap;
-        justify-content:center;
-        margin:40px 0 32px;
-        z-index:5;
-        position:relative;
+    /* --- 序章 PRESS START：手柄 A 键造型 --- */
+    .enter-btn{
+        opacity:0;width:210px;height:66px;padding:0;border-radius:40px;
+        background:linear-gradient(160deg,#ff6bb5,#c94488);
+        border:4px solid #fff;color:#fff;font-size:20px;font-weight:900;letter-spacing:2px;
+        box-shadow:0 8px 0 #8a1f5e,0 14px 26px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.55);
+        transform:translateY(20px);
     }
-    .quick-tag{
-        padding:12px 24px;
-        background:rgba(255,255,255,0.9);
-        color:#c94488;
-        border-radius:40px;
-        font-weight:bold;
-        font-size:16px;
-        text-decoration:none;
-        box-shadow:0 4px 14px rgba(0,0,0,0.12);
-        transition:0.3s;
-    }
-    .quick-tag:hover{
-        background:#c94488;
-        color:#fff;
-        transform:translateY(-3px);
-    }
+    .enter-btn::before{content:"Ⓐ ";font-size:22px;}
+    .enter-btn.show{opacity:1;transform:translateY(0);animation:startPulse 1.5s ease-in-out infinite;}
+    .enter-btn:hover{transform:translateY(-2px);box-shadow:0 10px 0 #8a1f5e,0 16px 30px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.55);}
+    .enter-btn:active{transform:translateY(6px);box-shadow:0 2px 0 #8a1f5e,0 4px 10px rgba(0,0,0,.4);}
+    @keyframes startPulse{0%,100%{box-shadow:0 8px 0 #8a1f5e,0 14px 26px rgba(0,0,0,.45),0 0 0 0 rgba(255,230,102,.45);}50%{box-shadow:0 8px 0 #8a1f5e,0 14px 26px rgba(0,0,0,.45),0 0 0 14px rgba(255,230,102,0);}}
+    .manifesto-kicker{font-size:13px;letter-spacing:6px;color:#c94488;font-weight:900;margin-bottom:6px;}
 
-    /* =========首页多卡片区域========= */
-    .hero-card-wrap{
-        display:grid;
-        grid-template-columns: repeat(3,1fr);
-        gap:24px;
-        width:100%;
-        margin-top:20px;
+    /* --- 顶部手柄控制器：方向键 + ABXY 按键 --- */
+    nav{padding:0 12px;}
+    .controller-shell{position:relative;width:1400px;max-width:100%;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:16px;}
+    .pad-deco{flex-shrink:0;pointer-events:none;user-select:none;}
+    .dpad{display:grid;grid-template-columns:repeat(3,19px);grid-template-rows:repeat(3,19px);gap:2px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));}
+    .dpad i{background:linear-gradient(160deg,#3a2159,#1c0d33);border:1px solid #6b3fa0;border-radius:4px;}
+    .dpad .du{grid-area:1/2;} .dpad .dl{grid-area:2/1;} .dpad .dr{grid-area:2/3;} .dpad .dd{grid-area:3/2;}
+    .dpad .dc{grid-area:2/2;background:linear-gradient(160deg,#6b3fa0,#3a2159);border-radius:50%;}
+    .abxy{display:grid;grid-template-columns:repeat(2,31px);grid-template-rows:repeat(2,31px);gap:4px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));}
+    .abxy i{width:31px;height:31px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+        font-weight:900;font-size:13px;font-style:normal;color:#2a1242;box-shadow:0 3px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.6);}
+    .abxy .ky{background:#ffe666;grid-area:1/1;} .abxy .kx{background:#ff9ecb;grid-area:1/2;}
+    .abxy .ka{background:#93e6a6;grid-area:2/1;} .abxy .kb{background:#8ec9ff;grid-area:2/2;}
+    .nav-inner{
+        width:auto;flex:1;min-width:0;background:linear-gradient(160deg,#3a2159,#1c0d33);
+        border:3px solid #6b3fa0;border-radius:34px;padding:12px 18px;gap:7px;
+        box-shadow:0 10px 26px rgba(20,5,40,.5),inset 0 2px 0 rgba(255,255,255,.14),inset 0 -4px 0 rgba(0,0,0,.28);
     }
-    .hero-card{
-        background:rgba(255,255,255,0.93);
-        border-radius:22px;
-        padding:28px 22px;
-        box-shadow:0 8px 26px rgba(120,20,80,0.18);
-        text-align:center;
-        transition:0.35s;
+    .nav-inner a{
+        position:relative;background:linear-gradient(160deg,#fff,#ffeaf6);color:#7b2cbf;
+        border:2px solid #c94488;border-radius:11px;padding:7px 12px;font-size:14px;
+        box-shadow:0 4px 0 #a02f6e,0 6px 10px rgba(0,0,0,.3);white-space:nowrap;
     }
-    .hero-card:hover{
-        transform:translateY(-6px);
-        box-shadow:0 12px 32px rgba(120,20,80,0.24);
-    }
-    .hero-card h4{
-        color:#7b2cbf;
-        font-size:20px;
-        margin-bottom:12px;
-    }
-    .hero-card p{
-        color:#444;
-        font-size:15px;
-        line-height:1.7;
-    }
+    .nav-inner a:hover{background:#c94488;color:#fff;transform:translateY(3px);box-shadow:0 1px 0 #7b1d52,0 2px 5px rgba(0,0,0,.3);}
 
-    /* 全局内容卡片 */
-    .card {
-        background:rgba(255,255,255,0.94);
-        border-radius:24px;
-        padding:40px;
-        box-shadow:0 10px 30px rgba(120,20,80,0.2);
-        margin-bottom:60px;
+    /* --- 分区标题：关卡徽章 LV.XX + 真实舞台装置标签 --- */
+    .sec-no{
+        width:auto;min-width:58px;height:32px;border-radius:18px;padding:0 11px;font-size:14px;letter-spacing:1px;
+        background:linear-gradient(135deg,#1c0d33,#5a2a8a);border:2px solid #ffe666;color:#ffe666;
+        box-shadow:0 3px 10px rgba(28,13,51,.35);
     }
-    .card h2{
-        color:#7b2cbf;
-        font-size:28px;
-        text-align:center;
-        margin-bottom:24px;
-        letter-spacing:3px;
-        position:relative;
+    .sec-no::before{content:"LV.";font-size:10px;opacity:.85;margin-right:1px;}
+    .sec-head::after{
+        content:"";margin-left:4px;font-size:12px;font-weight:bold;color:#c94488;
+        background:#fff3c4;border:1px dashed #c94488;border-radius:20px;padding:5px 12px;white-space:nowrap;
     }
-    .card h2::after{
-        content:"";
-        display:block;
-        width:60px;
-        height:4px;
-        background:linear-gradient(90deg,#ffe666,#c94488);
-        border-radius:2px;
-        margin:12px auto 0;
-    }
-    .intro-card p{
-        font-size:17px;
-        line-height:1.9;
-        color:#333;
-        text-align:center;
-        max-width:900px;
-        margin:0 auto;
-    }
+    #about .sec-head::after{content:"🍔 蟹黄堡悬空装置";}
+    #profile .sec-head::after{content:"💎 舞台三宝";}
+    #timeline .sec-head::after{content:"🎢 LARS 跳楼机";}
+    #media .sec-head::after{content:"✈️ 快乐小狗飞机";}
+    #photowall .sec-head::after{content:"🎡 巡游花车";}
+    #letters .sec-head::after{content:"📮 邮箱立牌";}
+    #recap .sec-head::after{content:"🏎️ 卡丁车舞台";}
+    #recap .sec-head::after{content:"🏟️ 鸟巢终章回放";}
+    #fun .sec-head::after{content:"🎮 游戏手柄";}
+    #footprint .sec-head::after{content:"🗺️ OPEN WORLD 地图";}
+    #eggs .sec-head::after{content:"🥚 隐藏关卡";}
 
-    /* 曲目双栏 */
-    .song-two-column{
-        display:grid;
-        grid-template-columns:1fr 1fr;
-        gap:30px;
-        margin-top:20px;
+    /* --- 成就解锁弹窗 --- */
+    .achievement{
+        position:fixed;right:22px;top:96px;z-index:10060;width:310px;max-width:80vw;
+        display:flex;gap:13px;align-items:center;padding:14px 18px;border-radius:18px;
+        background:linear-gradient(135deg,#1c0d33,#4a2a72);border:2px solid #ffe666;
+        box-shadow:0 14px 38px rgba(0,0,0,.5),0 0 26px rgba(255,230,102,.28);
+        transform:translateX(130%);opacity:0;transition:transform .5s cubic-bezier(.2,1.2,.4,1),opacity .4s;
+        pointer-events:none;
     }
-    .song-day h3{
-        text-align:center;
-        color:#c94488;
-        font-size:22px;
-        margin-bottom:16px;
-    }
-    .song-item {
-        background:linear-gradient(135deg,#ffe666,#ffd23d);
-        color:#7b2cbf;
-        font-weight:700;
-        padding:12px 16px;
-        border-radius:14px;
-        text-align:center;
-        letter-spacing:1px;
-        box-shadow:0 4px 12px rgba(255,214,77,0.4);
-        transition:all 0.3s ease;
-        margin-bottom:10px;
-    }
-    .song-item:hover {
-        background:linear-gradient(135deg,#7b2cbf,#9d4edd);
-        color:#ffe666;
-        transform:translateY(-4px);
-        box-shadow:0 8px 18px rgba(123,44,191,0.35);
-    }
-    .vcr-text{
-        background:#c94488;
-        color:white;
-    }
-    .special-song{
-        background:#7b2cbf;
-        color:#ffe666;
-    }
+    .achievement.show{transform:translateX(0);opacity:1;}
+    .achievement .ach-icon{font-size:36px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4));}
+    .achievement .ach-kicker{font-size:10px;letter-spacing:2px;color:#ffe666;font-weight:900;}
+    .achievement .ach-title{font-size:17px;color:#fff;font-weight:900;margin:2px 0 3px;}
+    .achievement .ach-desc{font-size:12px;color:#e8d5f5;line-height:1.5;}
 
-    /* ========== 票根页脚 ========== */
-    .ticket-footer {
-        width: 100%;
-        background: #f5ecd7;
-        position: relative;
-        margin-top: 40px;
-        padding: 30px 40px 26px;
+    /* --- 背景音乐播放/暂停 --- */
+    .sound-toggle{
+        position:fixed;right:18px;bottom:18px;z-index:10055;
+        display:flex;align-items:center;gap:7px;padding:10px 16px;border-radius:40px;
+        background:#1c0d33;border:2px solid #ffe666;color:#ffe666;font-size:14px;font-weight:900;
+        cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4);transition:.25s;font-family:inherit;
     }
+    .sound-toggle:hover{transform:translateY(-3px);}
+    .sound-toggle .st-ico{font-size:17px;line-height:1;}
+    .sound-toggle.muted{opacity:.7;border-color:#a99bb5;color:#cbbbd6;}
 
-    /* 顶部撕边效果 */
-    .ticket-footer::before {
-        content: "";
-        position: absolute;
-        top: -12px;
-        left: 0;
-        width: 100%;
-        height: 12px;
-        background:
-            radial-gradient(circle at 10px 12px, #f5ecd7 8px, transparent 9px);
-        background-size: 20px 12px;
-        background-repeat: repeat-x;
-    }
+    /* ============================================================
+       v9 演出回顾板块
+       ============================================================ */
+    .recap-tabs{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:8px 0 26px;}
+    .recap-tab{background:rgba(123,44,191,.1);border:2px solid #c94488;color:#7b2cbf;border-radius:30px;
+        padding:11px 26px;font-weight:900;font-size:15px;cursor:pointer;transition:.3s;font-family:inherit;}
+    .recap-tab.active,.recap-tab:hover{background:linear-gradient(135deg,#7b2cbf,#c94488);color:#ffe666;border-color:#7b2cbf;}
+    .recap-panel{display:none;animation:recapIn .5s ease;}
+    .recap-panel.active{display:block;}
+    @keyframes recapIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+    .nest-hero{background:linear-gradient(135deg,#1a0b2e,#4a1a6e);border:3px solid #ffe666;border-radius:24px;
+        padding:32px;text-align:center;color:#fff;box-shadow:0 12px 34px rgba(26,11,46,.35);margin-bottom:24px;}
+    .nest-badge{display:inline-block;background:#ffe666;color:#7b2cbf;font-weight:900;font-size:13px;letter-spacing:2px;
+        padding:6px 18px;border-radius:30px;margin-bottom:14px;}
+    .nest-hero h3{font-size:28px;letter-spacing:2px;margin-bottom:10px;}
+    .nest-hero p{color:#e8d5f5;font-size:15px;}
+    .nest-facts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px;}
+    .nest-facts span{background:rgba(255,230,102,.14);border:1px solid rgba(255,230,102,.5);border-radius:20px;
+        padding:7px 15px;font-size:13px;color:#ffe666;}
+    .recap-sub{color:#7b2cbf;font-size:21px;margin:26px 0 14px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
+    .recap-note{font-size:12px;color:#999;font-weight:normal;}
+    .day-switch{display:flex;gap:10px;justify-content:center;margin-bottom:14px;}
+    .day-btn{background:#fff;border:2px solid #c94488;color:#7b2cbf;border-radius:20px;padding:7px 20px;
+        font-weight:bold;cursor:pointer;font-family:inherit;transition:.25s;}
+    .day-btn.active,.day-btn:hover{background:#c94488;color:#fff;}
+    .setlist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+    .track{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:10px 14px;
+        box-shadow:0 3px 10px rgba(120,20,80,.09);cursor:pointer;transition:.2s;border-left:4px solid #ffe666;}
+    .track:hover{transform:translateX(4px);box-shadow:0 6px 16px rgba(120,20,80,.2);border-left-color:#c94488;}
+    .track .no{color:#c94488;font-weight:900;font-size:14px;min-width:24px;}
+    .track .nm{font-weight:bold;color:#444;font-size:14px;flex:1;}
+    .track .tm{color:#999;font-size:12px;font-family:monospace;}
+    .track .go{color:#c94488;font-size:12px;}
+    .track.highlight{background:linear-gradient(135deg,#fff6cf,#ffe89a);border-left-color:#f5c903;}
+    .track.highlight .nm{color:#7b2cbf;}
+    .moment-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+    .moment{background:linear-gradient(135deg,#fff,#fff4fb);border:2px solid #f0d6e8;border-radius:18px;
+        padding:18px;text-align:center;transition:.3s;box-shadow:0 4px 14px rgba(120,20,80,.1);}
+    .moment:hover{transform:translateY(-5px);box-shadow:0 10px 24px rgba(120,20,80,.2);}
+    .moment .ico{font-size:38px;}
+    .moment .mt{font-weight:900;color:#7b2cbf;font-size:16px;margin:8px 0 4px;}
+    .moment .md{font-size:13px;color:#666;line-height:1.6;}
+    .recap-credit{text-align:center;color:#aaa;font-size:11px;margin-top:18px;line-height:1.7;}
+    .tour-hero{text-align:center;padding:18px 10px 24px;}
+    .tour-hero h3{color:#7b2cbf;font-size:25px;margin-bottom:8px;}
+    .tour-hero p{color:#666;font-size:15px;}
+    .tour-stats{display:flex;gap:16px;justify-content:center;margin-bottom:24px;}
+    .tour-stats div{background:linear-gradient(135deg,#ffe666,#ffd23d);border-radius:16px;padding:14px 30px;text-align:center;color:#7b2cbf;}
+    .tour-stats b{display:block;font-size:30px;} .tour-stats span{font-size:13px;font-weight:bold;}
+    .tour-list{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+    .tour-city{background:#fff;border-radius:12px;padding:12px 16px;border-left:4px solid #c94488;box-shadow:0 3px 10px rgba(120,20,80,.08);}
+    .tour-city .cd{color:#c94488;font-size:12px;font-weight:bold;}
+    .tour-city .cn{color:#444;font-weight:bold;font-size:15px;margin:3px 0;}
+    .tour-city .cv{color:#999;font-size:12px;}
+    .fest-years{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;}
+    .fest-year{background:#fff;border:2px solid #c94488;color:#7b2cbf;border-radius:20px;padding:7px 22px;font-weight:900;cursor:pointer;font-family:inherit;transition:.25s;}
+    .fest-year.active,.fest-year:hover{background:#7b2cbf;color:#ffe666;}
+    .fest-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+    .fest-item{background:#fff;border-radius:10px;padding:9px 14px;font-size:13px;color:#555;box-shadow:0 2px 8px rgba(120,20,80,.07);}
+    .fest-item b{color:#c94488;margin-right:8px;}
 
-    .ticket-inner {
-        max-width: 1400px;
-        margin: 0 auto;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 20px;
-    }
-
-    .ticket-left {
-        color: #7b2cbf;
-        font-weight: bold;
-        line-height: 1.6;
-    }
-
-    .ticket-left .date {
-        font-size: 20px;
-        letter-spacing: 2px;
-    }
-
-    .ticket-left .place {
-        font-size: 15px;
-        opacity: 0.8;
-    }
-
-    /* 装饰条形码 */
-    .barcode {
-        display: flex;
-        align-items: flex-end;
-        gap: 3px;
-        height: 50px;
-    }
-
-    .bar {
-        width: 3px;
-        background: #7b2cbf;
-        border-radius: 2px;
-    }
-
-    .bar:nth-child(odd) { height: 100%; }
-    .bar:nth-child(even) { height: 60%; }
-    .bar:nth-child(3n) { height: 80%; }
-    .bar:nth-child(5n) { height: 40%; }
-
-    .ticket-right {
-        text-align: right;
-        color: #7b2cbf;
-        line-height: 1.6;
-    }
-
-    .ticket-right .logo {
-        font-size: 20px;
-        font-weight: 900;
-        letter-spacing: 2px;
-    }
-
-    .ticket-right .sub {
-        font-size: 13px;
-        opacity: 0.7;
-    }
-
-    /* 响应式适配 */
-    @media (max-width:1100px){
-        .hero-card-wrap{
-            grid-template-columns:1fr 1fr;
-        }
-        .hero-side{
-            width:22%;
-        }
-        .hero-deco{
-            width:12%;
-        }
-        .manifesto-line { font-size: 42px; }
-    }
-    @media (max-width:820px){
-        .song-two-column{
-            grid-template-columns:1fr;
-        }
-        .hero-card-wrap{
-            grid-template-columns:1fr;
-        }
-        .quick-tag-group{
-            gap:10px;
-        }
-        .quick-tag{
-            font-size:14px;
-            padding:10px 16px;
-        }
-        .nav-inner{
-            gap:20px;
-        }
-        .manifesto-line { font-size: 32px; letter-spacing: 3px; }
-        .enter-btn { font-size: 18px; padding: 14px 40px; }
-        .ticket-inner { flex-direction: column; text-align: center; }
-        .ticket-right { text-align: center; }
-    }
-        /* ========== 新增模块样式 ========== */
-    .emotion-btn.active {
-        background: #7b2cbf;
-        color: #ffe666;
-    }
-
-    #worry-input:focus {
-        border-color: #7b2cbf;
-    }
-
-    /* 通行证票根样式 复用页脚票根风格 */
-    .ticket-pass {
-        background: #f5ecd7;
-        padding: 24px 28px 20px;
-        border-radius: 12px;
-        position: relative;
-        box-shadow: 0 6px 20px rgba(123,44,191,0.15);
-    }
-    .ticket-pass::before {
-        content: "";
-        position: absolute;
-        top: -8px;
-        left: 0;
-        width: 100%;
-        height: 8px;
-        background: radial-gradient(circle at 8px 8px, #f5ecd7 6px, transparent 7px);
-        background-size: 16px 8px;
-        background-repeat: repeat-x;
-    }
-
-    /* 灯海容器 */
-    .sea-zone {
-        position: absolute;
-        display: grid;
-        gap: 6px;
-        padding: 20px;
-    }
-    .zone-a {
-        left: 5%;
-        top: 20%;
-        width: 25%;
-        height: 60%;
-        grid-template-columns: repeat(6, 1fr);
-    }
-    .zone-b {
-        left: 30%;
-        top: 10%;
-        width: 40%;
-        height: 80%;
-        grid-template-columns: repeat(10, 1fr);
-    }
-    .zone-c {
-        right: 5%;
-        top: 20%;
-        width: 25%;
-        height: 60%;
-        grid-template-columns: repeat(6, 1fr);
-    }
-    .light-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #332244;
-        transition: all 0.3s ease;
-        cursor: pointer;
-    }
-    .light-dot.lit {
-        background: #ffdd44;
-        box-shadow: 0 0 10px rgba(255,221,68,0.8);
-    }
-    .light-dot:hover {
-        transform: scale(1.3);
-    }
-
-    /* 响应式适配 */
-    @media (max-width:820px){
-        #happy-pass .grid {
-            grid-template-columns: 1fr;
-        }
-        .zone-a, .zone-c {
-            width: 28%;
-        }
-        .zone-b {
-            width: 38%;
-        }
-    }
-
+    @media(max-width:1100px){.pad-deco{display:none;} .nav-inner{width:100%;padding:10px 12px;}}
+    @media(max-width:820px){.setlist,.fest-list{grid-template-columns:1fr;} .moment-grid,.tour-list{grid-template-columns:repeat(2,1fr);}}
+    @media(max-width:600px){.city-select-row input{min-width:140px;} .achievement{right:12px;top:80px;} .sound-toggle{padding:8px 12px;font-size:12px;} .sound-toggle .st-ico{font-size:15px;}
+        .moment-grid,.tour-list{grid-template-columns:1fr;} .nest-hero h3{font-size:21px;}}
 </style>
 </head>
 <body>
 
-<!-- ========== 加载屏：亮灯仪式 ========== -->
+<!-- 加载屏 -->
 <div id="loading-screen">
     <div class="loading-smiles">
-        <div class="smile-dot"></div>
-        <div class="smile-dot"></div>
-        <div class="smile-dot"></div>
-        <div class="smile-dot"></div>
-        <div class="smile-dot"></div>
+        <div class="smile-dot"></div><div class="smile-dot"></div><div class="smile-dot"></div>
+        <div class="smile-dot"></div><div class="smile-dot"></div>
     </div>
     <div class="loading-text">快乐局正在启动…</div>
 </div>
 
-<!-- ========== 序章 Manifesto ========== -->
+<!-- 序章 -->
 <div id="manifesto-screen">
+    <div class="manifesto-kicker">⏵ OPEN WORLD · PLAYER 1</div>
     <div class="manifesto-line" id="line1">我是局长Lars</div>
     <div class="manifesto-line highlight" id="line2">准备好进入快乐局了吗</div>
     <div class="manifesto-line" id="line3">记得把快乐置顶首位</div>
-    <button class="enter-btn" id="enterBtn">进入快乐局</button>
+    <button class="enter-btn" id="enterBtn">PRESS START</button>
+    <div style="color:#a98cc8;font-size:12px;letter-spacing:2px;">按下 START 键，开启你的快乐存档</div>
 </div>
 
-<!-- ========== 背景装饰 ========== -->
 <div class="stars-container" id="starsBox"></div>
 <div class="confetti-container" id="confettiBox"></div>
+<div class="fly-zone" id="flyZone"></div>
 
-<!-- ========== 顶部导航栏 ========== -->
+<!-- 导航（鸟巢游戏手柄造型） -->
 <nav>
-    <div class="nav-inner">
-        <a href="#home">首页</a>
-        <a href="#intro">快乐局简介</a>
-        <a href="#songlist">曲目列表</a>
-        <a href="#emotion-check">情绪安检</a>
-        <a href="#worry-storage">烦恼寄存</a>
-        <a href="#happy-pass">快乐通行证</a>
-        <a href="#light-sea">灯海体验</a>
+    <div class="controller-shell">
+        <div class="pad-deco dpad" aria-hidden="true"><i class="du"></i><i class="dl"></i><i class="dc"></i><i class="dr"></i><i class="dd"></i></div>
+        <div class="nav-inner">
+            <a href="#home">⌂ 首页</a>
+            <a href="#about">关于他</a>
+            <a href="#profile">档案卡</a>
+            <a href="#timeline">时间轴</a>
+            <a href="#media">影像馆</a>
+            <a href="#letters">倾听我</a>
+            <a href="#recap">演出回顾</a>
+            <a href="#fun">快乐互动</a>
+            <a href="#footprint">快乐足迹</a>
+        </div>
+        <div class="pad-deco abxy" aria-hidden="true"><i class="ky">Y</i><i class="kx">X</i><i class="ka">A</i><i class="kb">B</i></div>
     </div>
 </nav>
 
-<!-- ========== 主内容 ========== -->
+<!-- 档案条 -->
+<div class="profile-bar">
+    <div class="profile-chip">
+        <div class="emblem" id="eggEmblem" title="连点五次试试？">🍔</div>
+        <span class="lv-badge" id="profLevel">LV.1 快乐新人</span>
+        <span class="who">欢迎，<b id="profName">蟹黄堡</b></span>
+        <span class="exp-wrap">
+            <span id="profExpText">快乐值 0</span>
+            <span class="exp-bar"><span class="exp-fill" id="profExpFill"></span></span>
+        </span>
+        <button id="btnRename">改昵称</button>
+        <button id="btnReset" title="清空本机所有记录">重置数据</button>
+    </div>
+</div>
+
 <div class="container" id="mainContainer">
+
+    <!-- ===== 1 首页大介绍 ===== -->
     <section id="home" class="hero scroll-item">
         <div class="hero-center">
             <img class="hero-title" src="title.png" alt="除了快乐禁止入内">
@@ -713,218 +716,312 @@
         <img class="hero-side hero-burger" src="burger.png" alt="汉堡沙发">
         <img class="hero-deco hero-dog" src="dog.png" alt="小狗">
         <img class="hero-deco hero-mailbox" src="mailbox.png" alt="邮箱立牌">
-
+        <div class="hero-intro">
+            <h1>欢迎来到「快乐局」</h1>
+            <p>这是歌手、音乐剧演员 <b>黄子弘凡（Lars）</b> 的歌迷快乐站。这里只做一件事——把快乐置顶首位。往下走，你会认识他、看见他的成长、听他的歌，还能留下属于你自己的快乐痕迹。</p>
+            <div class="fact-strip">
+                <div class="fact"><div class="k">粉丝名</div><div class="v">蟹黄堡</div></div>
+                <div class="fact"><div class="k">应援色</div><div class="v">热忱黄</div></div>
+                <div class="fact"><div class="k">生日</div><div class="v">04.21</div></div>
+                <div class="fact"><div class="k">快乐口号</div><div class="v">除了快乐禁止入内</div></div>
+            </div>
+        </div>
         <div class="quick-tag-group">
-            <a class="quick-tag" href="#home">🏠回到首页</a>
-            <a class="quick-tag" href="#intro">📖快乐局介绍</a>
-            <a class="quick-tag" href="#songlist">🎵查看歌单</a>
+            <a class="quick-tag" href="#about">📖 认识他</a>
+            <a class="quick-tag" href="#timeline">🕰️ 看成长</a>
+            <a class="quick-tag" href="#recap">🏟️ 看演出</a>
+            <a class="quick-tag" href="#fun">🎮 去互动</a>
         </div>
-
-        <div class="hero-card-wrap">
-            <div class="hero-card">
-                <h4>演出时间</h4>
-                <p>2026.03.14｜第一场<br>2026.03.15｜第二场</p>
-            </div>
-            <div class="hero-card">
-                <h4>演出地点</h4>
-                <p>北京 · 国家体育场<br>鸟巢</p>
-            </div>
-            <div class="hero-card">
-                <h4>快乐口号</h4>
-                <p>烦恼禁止入场<br>只允许快乐到来✨</p>
-            </div>
-        </div>
+        <p style="position:relative;z-index:5;color:#fff;font-size:13px;opacity:.9;text-shadow:0 2px 6px rgba(0,0,0,.4);">小提示：点一下飘着的小汉堡，会跳出他真心说过的话；连着点，一个汉堡藏了 5 句 ✨</p>
     </section>
 
-    <section id="intro" class="scroll-item card intro-card">
-        <h2>快乐局简介</h2>
-        <p>局长——Lars Huang「除了快乐禁止入内」终章，落地北京鸟巢。这是一场专属于快乐星球的盛大聚会，在这里烦恼禁止入场，只保留歌声、欢笑与热烈。
-        <br><br>
-        在快乐局里你只需要携带快乐，不快乐也没关系，你只管到来，剩下的交给局长！</p>
+    <!-- ===== 2 关于他 ===== -->
+    <section id="about" class="scroll-item card">
+        <div class="sec-head"><span class="sec-no">01</span><h2>关于他</h2></div>
+        <div class="divider"></div>
+        <p style="text-align:center;color:#444;font-size:16px;line-height:2;max-width:900px;margin:0 auto;">
+            黄子弘凡（Lars Huang），1999 年 4 月 21 日出生于甘肃兰州，中国内地男歌手、音乐剧演员，就读于伯克利音乐学院现代音乐制作专业。2018 年 11 月参加湖南卫视《声入人心》走入大众视线，此后在音乐、音乐剧与综艺等多个舞台持续发光。
+            <br><br>
+            在快乐局里，烦恼禁止入场，只允许快乐到来。不快乐也没关系，你只管到来，剩下的交给局长。
+        </p>
     </section>
 
-    <section id="songlist" class="scroll-item card">
-        <h2>曲目列表</h2>
-        <div class="song-two-column">
-            <!--3月14日-->
-            <div class="song-day">
-                <h3>2026.03.14 鸟巢第一场</h3>
-                <div class="song-item vcr-text">VCR1 开场</div>
-                <div class="song-item">除了快乐禁止入内</div>
-                <div class="song-item">Miracle</div>
-                <div class="song-item">逐梦</div>
-                <div class="song-item">那些喊给天空的</div>
-                <div class="song-item">烂歌</div>
-                <div class="song-item">末日狂奔</div>
-                <div class="song-item vcr-text">VCR2 人生像是一团谜团 你们就是谜底</div>
-                <div class="song-item">柯南</div>
-                <div class="song-item">替天行盗</div>
-                <div class="song-item">Waking Now</div>
-                <div class="song-item">卧虎藏龙</div>
-                <div class="song-item">红移</div>
-                <div class="song-item">奇观</div>
-                <div class="song-item vcr-text">VCR3 当思念有了翅膀 相遇是另一种抵达</div>
-                <div class="song-item special-song">小狗飞机</div>
-                <div class="song-item">捕梦</div>
-                <div class="song-item">飞</div>
-                <div class="song-item">Sillage</div>
-                <div class="song-item">上升的一切</div>
-                <div class="song-item">Dance Break 舞团表演</div>
-                <div class="song-item">歌行四方</div>
-                <div class="song-item">国风组曲：骊龙吟/刃火无涯/问鼎/狂澜/潭中月/来者何人/不绝/笑饮孤鸿</div>
-                <div class="song-item">我是如此相信</div>
-                <div class="song-item vcr-text">VCR4 永远都要把快乐置顶首位</div>
-                <div class="song-item special-song">汉堡车</div>
-                <div class="song-item">日出舞台</div>
-                <div class="song-item">无想</div>
-                <div class="song-item">有光</div>
-                <div class="song-item">DO U</div>
-                <div class="song-item">歌谣</div>
-                <div class="song-item">是我，也是我们</div>
-                <div class="song-item">青火</div>
-                <div class="song-item">扭蛋机：赫兹1520/好运来/Can you feel the love tonight/Monsters</div>
-                <div class="song-item">要有有你在的地方</div>
-                <div class="song-item">礼物</div>
-                <div class="song-item vcr-text">VCR5 我们一起去往下一个山海和远方</div>
-                <div class="song-item">送别</div>
-                <div class="song-item">成为你想成为的大人</div>
-                <div class="song-item">友谊地久天长</div>
-            </div>
-            <!--3月15日-->
-            <div class="song-day">
-                <h3>2026.03.15 鸟巢第二场</h3>
-                <div class="song-item vcr-text">VCR1 开场</div>
-                <div class="song-item">除了快乐禁止入内</div>
-                <div class="song-item">Miracle</div>
-                <div class="song-item">逐梦</div>
-                <div class="song-item">那些喊给天空的</div>
-                <div class="song-item">烂歌</div>
-                <div class="song-item">末日狂奔</div>
-                <div class="song-item vcr-text">VCR2 人生像是一团谜团 你们就是谜底</div>
-                <div class="song-item">柯南</div>
-                <div class="song-item">替天行盗</div>
-                <div class="song-item">Waking Now</div>
-                <div class="song-item">卧虎藏龙</div>
-                <div class="song-item">红移</div>
-                <div class="song-item">奇观</div>
-                <div class="song-item vcr-text">VCR3 当思念有了翅膀 相遇是另一种抵达</div>
-                <div class="song-item special-song">小狗飞机</div>
-                <div class="song-item">捕梦</div>
-                <div class="song-item">飞</div>
-                <div class="song-item">Sillage</div>
-                <div class="song-item">上升的一切</div>
-                <div class="song-item">Dance Break 舞团表演</div>
-                <div class="song-item">歌行四方</div>
-                <div class="song-item">国风组曲：骊龙吟/刃火无涯/问鼎/狂澜/潭中月/来者何人/不绝/笑饮孤鸿</div>
-                <div class="song-item">如果我们不曾相遇</div>
-                <div class="song-item vcr-text">VCR4 永远都要把快乐置顶首位</div>
-                <div class="song-item special-song">汉堡车</div>
-                <div class="song-item">日出舞台</div>
-                <div class="song-item">无想</div>
-                <div class="song-item">有光</div>
-                <div class="song-item">DO U</div>
-                <div class="song-item">歌谣</div>
-                <div class="song-item">青火</div>
-                <div class="song-item">万象回响</div>
-                <div class="song-item">扭蛋机：行走的鱼/人鱼的眼泪/一点/爱与诚</div>
-                <div class="song-item">要有有你在的地方</div>
-                <div class="song-item">礼物</div>
-                <div class="song-item vcr-text">VCR5 我们一起去往下一个山海和远方</div>
-                <div class="song-item">送别</div>
-                <div class="song-item">成为你想成为的大人</div>
-                <div class="song-item">The Greatest Show</div>
-            </div>
-        </div>
-    </section>
-        <!-- ========== 情绪安检处 ========== -->
-    <section id="emotion-check" class="scroll-item card">
-        <h2>情绪安检处</h2>
-        <p style="text-align:center;color:#555;margin-bottom:24px;font-size:16px;">入场前请选择当前情绪<br>疲惫、内耗、emo 将暂时为你保管，散场归还</p>
-        <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;">
-            <button class="quick-tag emotion-btn" data-emotion="happy">😊 快乐</button>
-            <button class="quick-tag emotion-btn" data-emotion="tired">😪 疲惫</button>
-            <button class="quick-tag emotion-btn" data-emotion="anxiety">😮‍💨 内耗</button>
-            <button class="quick-tag emotion-btn" data-emotion="excited">🤩 兴奋</button>
-            <button class="quick-tag emotion-btn" data-emotion="emo">🥺 emo</button>
-        </div>
-        <div id="emotion-tip" style="text-align:center;color:#7b2cbf;font-weight:bold;opacity:0;transition:0.5s;">
-            ✅ 已为你暂时保管，散场归还。现在，请快乐。
-        </div>
-    </section>
-
-    <!-- ========== 烦恼寄存处 ========== -->
-    <section id="worry-storage" class="scroll-item card">
-        <h2>烦恼寄存处</h2>
-        <p style="text-align:center;color:#555;margin-bottom:24px;font-size:16px;">输入一件你的烦恼，送进粉碎机<br>不是否定难过，只是今晚先放一放</p>
-        <div style="display:flex;gap:12px;max-width:600px;margin:0 auto;flex-wrap:wrap;justify-content:center;">
-            <input type="text" id="worry-input" placeholder="写下今晚想暂时放下的烦恼..." 
-                style="flex:1;min-width:240px;padding:12px 18px;border:2px solid #d4b8e6;border-radius:22px;font-size:15px;outline:none;transition:0.3s;">
-            <button id="crush-btn" class="quick-tag" style="background:#7b2cbf;color:#fff;">💥 粉碎烦恼</button>
-        </div>
-        <div id="crush-effect" style="height:80px;position:relative;overflow:hidden;margin-top:10px;"></div>
-    </section>
-
-    <!-- ========== 快乐通行证 ========== -->
-    <section id="happy-pass" class="scroll-item card">
-        <h2>快乐通行证</h2>
-        <p style="text-align:center;color:#555;margin-bottom:24px;font-size:16px;">生成你的专属入场凭证<br>凭此票根，今晚全场快乐通用</p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:600px;margin:0 auto 24px;">
-            <input type="text" id="pass-name" placeholder="你的昵称" 
-                style="padding:12px 16px;border:2px solid #d4b8e6;border-radius:16px;font-size:15px;outline:none;">
-            <select id="pass-color" style="padding:12px 16px;border:2px solid #d4b8e6;border-radius:16px;font-size:15px;outline:none;color:#7b2cbf;">
-                <option value="#ffe666">🌟 应援黄</option>
-                <option value="#c94488">💖 粉紫色</option>
-                <option value="#7b2cbf">💜 星云紫</option>
-                <option value="#ffffff">🤍 纯白色</option>
-            </select>
-            <input type="text" id="pass-slogan" placeholder="你的快乐宣言" 
-                style="grid-column:1/-1;padding:12px 16px;border:2px solid #d4b8e6;border-radius:16px;font-size:15px;outline:none;">
-        </div>
-        <div style="text-align:center;margin-bottom:24px;">
-            <button id="generate-pass" class="quick-tag" style="background:linear-gradient(135deg,#ffe666,#ffd23d);color:#7b2cbf;font-size:16px;padding:12px 32px;">
-                🎫 生成快乐通行证
-            </button>
-        </div>
-        <!-- 生成的票根 -->
-        <div id="pass-result" style="display:none;max-width:420px;margin:0 auto;">
-            <div class="ticket-pass">
-                <div style="font-size:18px;font-weight:900;color:#7b2cbf;letter-spacing:2px;margin-bottom:8px;">LARS HUANG · 快乐局</div>
-                <div id="pass-name-show" style="font-size:22px;font-weight:bold;color:#7b2cbf;margin-bottom:4px;"></div>
-                <div id="pass-slogan-show" style="font-size:14px;color:#555;margin-bottom:12px;"></div>
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <div style="font-size:13px;color:#7b2cbf;">座位：随机快乐区</div>
-                    <div class="barcode" style="height:36px;">
-                        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
-                        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
-                        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
-                        <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+    <!-- ===== 3 档案卡 + 生日倒计时 ===== -->
+    <section id="profile" class="scroll-item card">
+        <div class="sec-head"><span class="sec-no">02</span><h2>他的档案卡</h2></div>
+        <p class="sec-lead">点一下卡牌翻到背面，看见卡片背后的他。旁边是距下一次生日的倒计时。</p>
+        <div class="flip-wrap">
+            <div class="flip-card" id="flipCard">
+                <div class="flip-inner">
+                    <div class="flip-face flip-front">
+                        <img src="chibi.png" alt="黄子弘凡 Q版">
+                        <div class="nm">黄子弘凡 · Lars</div>
+                        <div class="tip">👆 点击翻面看资料</div>
+                    </div>
+                    <div class="flip-face flip-back">
+                        <h3>档案 · PROFILE</h3>
+                        <div class="info-row"><span class="k">出生日期</span><span class="v">1999.04.21</span></div>
+                        <div class="info-row"><span class="k">星座</span><span class="v">金牛座</span></div>
+                        <div class="info-row"><span class="k">MBTI</span><span class="v">ENFP</span></div>
+                        <div class="info-row"><span class="k">身高 / 体重</span><span class="v">183cm / 66kg</span></div>
+                        <div class="info-row"><span class="k">血型 / 民族</span><span class="v">A型 / 满族</span></div>
+                        <div class="info-row"><span class="k">出生地</span><span class="v">甘肃兰州</span></div>
+                        <div class="info-row"><span class="k">院校</span><span class="v">伯克利音乐学院</span></div>
+                        <div class="info-row"><span class="k">经纪公司</span><span class="v">黄子弘凡工作室</span></div>
+                        <div class="info-row"><span class="k">粉丝名</span><span class="v">蟹黄堡</span></div>
+                        <div class="info-row"><span class="k">应援色</span><span class="v">热忱黄 #F5C903</span></div>
+                        <div class="quote">“黄子弘凡，除了快乐禁止入内。”</div>
                     </div>
                 </div>
-                <div style="text-align:right;font-size:12px;color:#999;margin-top:8px;">NO. <span id="pass-id">00001</span></div>
             </div>
+            <div class="birth-box">
+                <div class="big" id="birthDays">--</div>
+                <div class="unit">天后是他的生日</div>
+                <div class="date">🎂 04 · 21</div>
+                <div class="note">每年这一天，全世界的蟹黄堡一起说生日快乐。倒计时每天自动更新。</div>
+            </div>
+        </div>
+        <h3 style="text-align:center;color:#c94488;font-size:20px;margin-top:30px;">快乐勋章墙</h3>
+        <div class="badge-wall" id="badgeWall"></div>
+    </section>
+
+    <!-- ===== 4 时间轴 ===== -->
+    <section id="timeline" class="scroll-item card">
+        <div class="sec-head"><span class="sec-no">03</span><h2>成长时间轴</h2></div>
+        <p class="sec-lead">按年份或类别筛选他的公开足迹，也可以随机抽一条重新认识他。</p>
+        <div class="random-bar">
+            <button class="quick-tag" id="randomEvent" style="background:#7b2cbf;color:#ffe666;">🎲 随机抽一条</button>
+            <div><span class="result" id="randomResult"></span></div>
+        </div>
+        <div class="filters" id="yearFilters"></div>
+        <div class="filters" id="catFilters"></div>
+        <div class="timeline" id="timelineList"></div>
+    </section>
+
+    <!-- ===== 04 影像馆 ===== -->
+    <section id="media" class="scroll-item card">
+        <div class="sec-head"><span class="sec-no">04</span><h2>影像馆</h2></div>
+        <p class="sec-lead">他上过的综艺、每周五的 LFN，还有音乐节与演唱会现场。点卡片看出场详情，一键去平台看正片。</p>
+        <div class="media-filters" id="mediaPlatFilters"></div>
+        <div class="media-filters" id="mediaCatFilters"></div>
+        <div class="media-grid" id="mediaGrid"></div>
+    </section>
+
+    <!-- ===== 05 照片墙 ===== -->
+    <section id="photowall" class="scroll-item card">
+        <div class="sec-head"><span class="sec-no">05</span><h2>照片墙</h2></div>
+        <p class="sec-lead">像演唱会 VCR 里那样，把他的照片一张张钉满整面墙。里面有每场音乐节、演唱会之后的大合照。点开任意一张看大图——演出合照下方还会附上他当时写下的话。</p>
+        <div class="photo-toolbar">
+            <button id="randomPhoto">🎲 随机抽一张</button>
+            <button id="resetPhoto" class="alt">↺ 重新钉一遍</button>
+        </div>
+        <div class="photo-filters" id="photoFilters">
+            <button class="active" data-cat="all">全部 83</button>
+            <button data-cat="group">演出合照</button>
+            <button data-cat="stage">舞台现场</button>
+            <button data-cat="portrait">写真瞬间</button>
+            <button data-cat="daily">日常碎片</button>
+        </div>
+        <div class="photo-board">
+            <div class="board-bunting" aria-hidden="true"></div>
+            <div class="polaroid-grid" id="polaroidGrid"></div>
+            <div class="photo-note">📌 每一张都钉着他的一瞬间 · 演出合照来自他的真实微博 · 点开看大图与写话</div>
         </div>
     </section>
 
-    <!-- ========== 九万灯海 ========== -->
-    <section id="light-sea" class="scroll-item card">
-        <h2>五万快乐信号灯</h2>
-        <p style="text-align:center;color:#555;margin-bottom:24px;font-size:16px;">点击区域，点亮鸟巢看台<br>鼠标划过，荧光棒依次亮起</p>
-        <div style="display:flex;gap:12px;justify-content:center;margin-bottom:20px;flex-wrap:wrap;">
-            <button class="quick-tag light-zone" data-zone="a">A区 看台</button>
-            <button class="quick-tag light-zone" data-zone="b">B区 内场</button>
-            <button class="quick-tag light-zone" data-zone="c">C区 看台</button>
-            <button class="quick-tag" id="light-all" style="background:#ffe666;color:#7b2cbf;">✨ 全场亮灯</button>
+    <!-- ===== 06 倾听我 ===== -->
+    <section id="letters" class="scroll-item card">
+        <div class="sec-head"><span class="sec-no">06</span><h2>倾听我</h2></div>
+        <p class="sec-lead">他说过的话，写过的字。来自微博、节目与现场——每一封都标好了出处。点开慢慢读。</p>
+        <div class="letter-list" id="letterList"></div>
+    </section>
+
+    <!-- ===== 07 演出回顾 ===== -->
+    <section id="recap" class="scroll-item card">
+        <div class="sec-head"><span class="sec-no">07</span><h2>演出回顾</h2></div>
+        <p class="sec-lead">从第一场巡演到鸟巢终章，每一次相见都值得被记住。选一场，回到那晚的快乐现场。</p>
+
+        <div class="recap-tabs" id="recapTabs">
+            <button class="recap-tab active" data-rt="nest">🏟️ 鸟巢终章</button>
+            <button class="recap-tab" data-rt="tour">🎤 全国巡演</button>
+            <button class="recap-tab" data-rt="fest">🎪 音乐节</button>
         </div>
+
+        <!-- 鸟巢终章 -->
+        <div class="recap-panel active" id="rt-nest">
+            <div class="nest-hero">
+                <div class="nest-badge">OPEN WORLD · 体育场终章版</div>
+                <h3>《除了快乐禁止入内》北京鸟巢</h3>
+                <p>2026 年 3 月 14、15 日 · 国家体育场 · 两场连开，门票售罄</p>
+                <div class="nest-facts">
+                    <span>🏟️ 鸟巢「未来主场」首位歌手</span>
+                    <span>🎮 巨型游戏手柄舞台</span>
+                    <span>🖥️ 128 米环形冰屏</span>
+                    <span>🍔 汉堡空降开场</span>
+                </div>
+            </div>
+
+            <h4 class="recap-sub">🎵 当晚曲目单 <span class="recap-note">以 3.15 Day2 为准 · 点歌直接跳到 B 站全程对应时间点</span></h4>
+            <div class="day-switch" id="daySwitch">
+                <button class="day-btn active" data-day="2">Day2 · 3月15日</button>
+                <button class="day-btn" data-day="1">Day1 · 3月14日</button>
+            </div>
+            <div class="setlist" id="setlist"></div>
+
+            <h4 class="recap-sub">✨ 名场面 <span class="recap-note">那些把鸟巢变成快乐乐园的瞬间</span></h4>
+            <div class="moment-grid" id="momentGrid"></div>
+            <p class="recap-credit">曲目时间轴据 B 站全程视频整理，舞台细节据媒体彩排报道；版权归原作者所有。</p>
+        </div>
+
+        <!-- 全国巡演 -->
+        <div class="recap-panel" id="rt-tour">
+            <div class="tour-hero">
+                <h3>「除了快乐禁止入内」全国巡演</h3>
+                <p>2024.10 — 2025.12 · 19 座城市 · 33 场演出 · 从上海一路唱到长沙</p>
+            </div>
+            <div class="tour-stats">
+                <div><b>19</b><span>座城市</span></div>
+                <div><b>33</b><span>场演出</span></div>
+                <div><b>14</b><span>个月</span></div>
+            </div>
+            <div class="tour-list" id="tourList"></div>
+        </div>
+
+        <!-- 音乐节 -->
+        <div class="recap-panel" id="rt-fest">
+            <div class="tour-hero">
+                <h3>「乐游五十章」音乐节记录</h3>
+                <p>2023 — 2026 · 从乌兰布统到三亚，五十场音乐节，把快乐带到每个季节</p>
+            </div>
+            <div class="fest-years" id="festYears"></div>
+            <div class="fest-list" id="festList"></div>
+        </div>
+    </section>
+
+    <!-- ===== 08 快乐互动 ===== -->
+    <section id="fun" class="scroll-item card">
+        <div class="sec-head"><span class="sec-no">08</span><h2>快乐互动</h2></div>
+        <p class="sec-lead">到这里，快乐局的主场交给你。每天来打卡，抽一套当天的演出穿搭，把快乐攒起来。</p>
+
+        <div class="fun-block">
+            <div class="fun-head"><span class="fi">📅</span><h3>每日打卡</h3><span class="sub">连续来，快乐会累积</span></div>
+        <div class="checkin-hero">
+            <div class="checkin-main">
+                <button class="checkin-btn" id="checkinBtn">✨ 今日打卡</button>
+                <div class="checkin-hint" id="checkinHint">今天还没打卡</div>
+            </div>
+            <div class="stat-grid">
+                <div class="stat-box"><div class="num" id="statStreak">0</div><div class="label">连续天数</div></div>
+                <div class="stat-box"><div class="num" id="statTotal">0</div><div class="label">累计打卡</div></div>
+                <div class="stat-box"><div class="num" id="statExp">0</div><div class="label">快乐值</div></div>
+            </div>
+        </div>
+        <div class="calendar">
+            <div class="cal-head">
+                <button id="calPrev">‹ 上月</button><span id="calTitle">—</span><button id="calNext">下月 ›</button>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+        </div>
+
+        </div>
+
+        <div class="fun-block">
+            <div class="fun-head"><span class="fi">👗</span><h3>演出穿搭抽卡</h3><span class="sub">演唱会 / 音乐节 / 综艺 / 日常，不同场合不同造型</span></div>
+            <div class="gacha-stage" id="gachaStage">
+                <div style="font-size:24px;letter-spacing:2px;">👗 今日穿搭抽卡</div>
+                <div style="opacity:.8;margin-top:8px;font-size:14px;">每次抽卡消耗 10 快乐值，抽到自动收进衣橱</div>
+                <div class="gacha-msg" id="gachaMsg">点击下方按钮，抽一套他的舞台穿搭</div>
+            </div>
+            <div style="text-align:center;margin-bottom:10px;">
+                <button class="quick-tag" id="gachaBtn" style="background:linear-gradient(135deg,#ffe666,#ffd23d);color:#7b2cbf;font-size:16px;padding:12px 32px;">🎲 抽一套穿搭（10 快乐值）</button>
+            </div>
+            <h3 style="text-align:center;color:#c94488;font-size:18px;margin:24px 0 14px;">我的穿搭衣橱 <span id="cardProgress" style="font-size:14px;color:#7b2cbf;">(0/8)</span></h3>
+            <div class="collection" id="collection"></div>
+        </div>
+
+        <div class="fun-block">
+            <div class="fun-head"><span class="fi">🐶</span><h3>随机互动伙伴</h3><span class="sub">小狗和汉堡，今天想跟你说什么</span></div>
+        <div class="buddy-zone">
+            <div class="buddy" id="buddyDog"><img src="dog.png" alt="小狗"><div class="name">快乐小狗 · 点我</div></div>
+            <div class="buddy" id="buddyBurger"><img src="assets/burgers/mini/burger-happy.png" alt="小汉堡"><div class="name">汉堡搭子 · 点我</div></div>
+        </div>
+        <div class="buddy-bubble" id="buddyBubble">点一下小狗或汉堡，看看它们今天想说什么 👆</div>
+
+        </div>
+
+        <div class="fun-block">
+            <div class="fun-head"><span class="fi">🎫</span><h3>快乐通行证</h3><span class="sub">一键生成你的入场票根</span></div>
+            <div class="pass-form" style="max-width:360px;">
+                <input type="text" id="pass-name" placeholder="你的昵称（留空则为蟹黄堡）">
+            </div>
+            <div style="text-align:center;margin-bottom:22px;">
+                <button id="generate-pass" class="quick-tag" style="background:linear-gradient(135deg,#ffe666,#ffd23d);color:#7b2cbf;font-size:16px;padding:12px 32px;">🎫 生成快乐通行证</button>
+            </div>
+            <div id="pass-result" style="display:none;max-width:420px;margin:0 auto;">
+                <div class="ticket-pass">
+                    <div style="font-size:18px;font-weight:900;color:#7b2cbf;letter-spacing:2px;margin-bottom:8px;">LARS HUANG · 快乐局</div>
+                    <div id="pass-name-show" style="font-size:22px;font-weight:bold;color:#7b2cbf;margin-bottom:12px;"></div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <div style="font-size:13px;color:#7b2cbf;">座位：随机快乐区</div>
+                        <div class="barcode" style="height:36px;"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
+                    </div>
+                    <div style="text-align:right;font-size:12px;color:#999;margin-top:8px;">NO. <span id="pass-id">00001</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="fun-block">
+            <div class="fun-head"><span class="fi">💡</span><h3>五万快乐信号灯</h3><span class="sub">点亮鸟巢看台，为那晚的灯海再添一盏</span></div>
+            <div style="text-align:center;margin-bottom:16px;">
+                <button class="quick-tag" id="light-all" style="background:#ffe666;color:#7b2cbf;">✨ 全场亮灯</button>
+            </div>
         <div id="sea-container" style="width:100%;height:300px;background:#1a0b2e;border-radius:20px;position:relative;overflow:hidden;">
             <div class="sea-zone zone-a" data-zone="a"></div>
             <div class="sea-zone zone-b" data-zone="b"></div>
             <div class="sea-zone zone-c" data-zone="c"></div>
         </div>
+        </div>
+    </section>
+
+    <!-- ===== 09 快乐足迹 ===== -->
+    <section id="footprint" class="scroll-item card">
+        <div class="sec-head"><span class="sec-no">09</span><h2>快乐足迹</h2></div>
+        <p class="sec-lead">选择你的城市，点亮一条通往鸟巢的线。看看快乐局汇聚了哪些地方的人。</p>
+        <div class="city-select-row">
+            <select id="citySelect">
+                <option value="">— 从列表选 —</option>
+            </select>
+            <input type="text" id="cityCustom" placeholder="或直接输入城市名" maxlength="20">
+            <button id="lightCityBtn">📍 点亮我的城市</button>
+        </div>
+        <p class="city-hint">列表列的是常用城市；没有的直接在右边输入，一样能点亮。自定义城市按名称落一个大致位置。</p>
+        <div class="footprint-stage">
+            <div id="tmap-container"></div>
+            <div class="map-fallback" id="mapFallback"></div>
+        </div>
+        <div class="city-pills" id="cityPills"></div>
+    </section>
+
+    <!-- ===== 10 彩蛋 ===== -->
+    <section id="eggs" class="scroll-item card">
+        <div class="sec-head"><span class="sec-no">10</span><h2>快乐彩蛋</h2></div>
+        <p class="sec-lead">站里藏着五只彩蛋汉堡，找到它们，点亮下面五格。</p>
+        <div class="egg-hint">
+            <div class="big">🕵️ 站内有五只彩蛋汉堡</div>
+            <div class="desc">
+                线索一：连点页面顶部那个汉堡徽标 <b>五次</b>。<br>
+                线索二：在键盘上悄悄敲出你的粉丝名 <b>蟹黄堡</b>（或拼音 xiehuangbao）再按回车。<br>
+                每触发一次，解锁一枚彩蛋；集齐五枚有隐藏结局。
+            </div>
+            <button id="eggHintBtn">再读一遍线索</button>
+        </div>
+        <div class="egg-grid" id="eggGrid"></div>
+        <div class="egg-final" id="eggFinal"></div>
     </section>
 
 </div>
 
-<!-- ========== 票根页脚 ========== -->
+<!-- 票根页脚 -->
 <footer class="ticket-footer">
     <div class="ticket-inner">
         <div class="ticket-left">
@@ -932,13 +1029,10 @@
             <div class="place">北京 · 国家体育场（鸟巢）</div>
         </div>
         <div class="barcode">
-            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
-            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
-            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
-            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
-            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
-            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
-            <div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
         </div>
         <div class="ticket-right">
             <div class="logo">LARS HUANG · 快乐局</div>
@@ -947,275 +1041,1078 @@
     </div>
 </footer>
 
+<div class="cheer-pop" id="cheerPop"><span id="cheerText"></span><span class="sub" id="cheerSub"></span><span class="pg" id="cheerPg"></span></div>
+<div class="toast" id="toast"></div>
+
+<!-- 成就解锁弹窗 + 音效开关 -->
+<div class="achievement" id="achievement">
+    <div class="ach-icon" id="achIcon">🏆</div>
+    <div><div class="ach-kicker" id="achKicker">ACHIEVEMENT UNLOCKED</div>
+    <div class="ach-title" id="achTitle">成就解锁</div>
+    <div class="ach-desc" id="achDesc"></div></div>
+</div>
+<button class="sound-toggle" id="soundToggle" title="播放/暂停背景音乐"><span class="st-ico">▶</span><span class="st-txt">播放音乐</span></button>
+
+<!-- 影像馆详情弹窗 -->
+<div class="modal-mask" id="mediaModal">
+    <div class="modal-box">
+        <button class="modal-close" data-close="mediaModal">×</button>
+        <span class="modal-tag" id="mmTag">综艺</span>
+        <h3 id="mmTitle">节目名</h3>
+        <p id="mmDesc"></p>
+        <div class="modal-info" id="mmInfo"></div>
+        <a class="modal-link" id="mmLink" href="#" target="_blank" rel="noopener">去平台看正片 ↗</a>
+    </div>
+</div>
+
+<!-- 照片灯箱 -->
+<div class="modal-mask" id="photoModal">
+    <div class="modal-box photo">
+        <button class="modal-close" data-close="photoModal">×</button>
+        <img id="pmImg" src="" alt="照片">
+        <div class="photo-cap" id="pmCap"></div>
+        <div class="photo-note-card" id="pmNote">
+            <div class="pn-src" id="pmNoteSrc"></div>
+            <div class="pn-body" id="pmNoteBody"></div>
+        </div>
+        <a class="modal-link" id="pmLink" href="https://weibo.com/u/5599239416" target="_blank" rel="noopener" style="display:block;width:220px;margin:16px auto 0;">去微博关注他 ↗</a>
+    </div>
+</div>
+
+<audio id="bgMusic" src="除了快乐禁止入内.mp3" autoplay loop hidden preload="auto">您的浏览器不支持音频播放功能</audio>
+
 <script>
-    // ========== 加载与序章控制 ==========
-    const loadingScreen = document.getElementById('loading-screen');
-    const manifestoScreen = document.getElementById('manifesto-screen');
-    const enterBtn = document.getElementById('enterBtn');
-    const mainContainer = document.getElementById('mainContainer');
-    const line1 = document.getElementById('line1');
-    const line2 = document.getElementById('line2');
-    const line3 = document.getElementById('line3');
-
-    const smiles = document.querySelectorAll('.smile-dot');
-    let smileIndex = 0;
-
-    const lightUp = () => {
-        if (smileIndex < smiles.length) {
-            smiles[smileIndex].classList.add('lit');
-            smileIndex++;
-            setTimeout(lightUp, 500);
-        } else {
-            // ✅ 全部笑脸点亮后，无缝切换：加载屏淡出 + 序章同时淡入
-            loadingScreen.style.opacity = '0';
-            manifestoScreen.classList.add('active');
-            
-            // 加载屏完全淡出后再隐藏DOM
-            setTimeout(() => {
-                loadingScreen.style.display = 'none';
-                startManifesto();
-            }, 800);
+/* ===== 加载屏 + 序章 ===== */
+(function(){
+    const loadingScreen=document.getElementById('loading-screen');
+    const manifestoScreen=document.getElementById('manifesto-screen');
+    const enterBtn=document.getElementById('enterBtn');
+    const mainContainer=document.getElementById('mainContainer');
+    const smiles=document.querySelectorAll('.smile-dot');
+    let i=0;
+    function lightUp(){
+        if(i<smiles.length){smiles[i].classList.add('lit');i++;setTimeout(lightUp,500);}
+        else{
+            loadingScreen.style.opacity='0';manifestoScreen.classList.add('active');
+            setTimeout(()=>{loadingScreen.style.display='none';startManifesto();},800);
         }
+    }
+    function startManifesto(){
+        const lines=[
+            [document.getElementById('line1'),'我是局长Lars'],
+            [document.getElementById('line2'),'准备好进入快乐局了吗'],
+            [document.getElementById('line3'),'记得把快乐置顶首位']
+        ];
+        let k=0;
+        (function next(){
+            if(k<lines.length){typeWriter(lines[k][0],lines[k][1],100,()=>{k++;setTimeout(next,420);});}
+            else{setTimeout(()=>enterBtn.classList.add('show'),500);}
+        })();
+    }
+    function typeWriter(el,text,speed,cb){
+        el.classList.add('show');let n=0;el.textContent='';
+        const t=setInterval(()=>{if(n<text.length){el.textContent+=text.charAt(n);n++;}else{clearInterval(t);cb&&cb();}},speed);
+    }
+    enterBtn.addEventListener('click',()=>{
+        manifestoScreen.style.opacity='0';mainContainer.classList.add('show');
+        setTimeout(()=>{manifestoScreen.style.display='none';},600);
+    });
+    window.addEventListener('load',lightUp);
+
+    const colors=['#ffdd44','#c94488','#7b2cbf','#ffffff','#ff88aa'];
+    const cb=document.getElementById('confettiBox');
+    for(let n=0;n<70;n++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.backgroundColor=colors[n%colors.length];c.style.animationDuration=(Math.random()*3+2)+'s';c.style.animationDelay=Math.random()*2+'s';cb.appendChild(c);}
+    const sb=document.getElementById('starsBox');
+    for(let n=0;n<100;n++){const s=document.createElement('div');s.className='star';const sz=Math.random()*3+1;s.style.width=sz+'px';s.style.height=sz+'px';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDuration=(Math.random()*5+3)+'s';s.style.animationDelay=Math.random()*2+'s';sb.appendChild(s);}
+
+    const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('active');}),{threshold:.12});
+    document.querySelectorAll('.scroll-item').forEach(el=>obs.observe(el));
+
+    const bg=document.getElementById('bgMusic');
+    bg.play().catch(()=>{document.addEventListener('click',()=>bg.play(),{once:true});});
+})();
+
+/* ===== 主功能 ===== */
+(function(){
+    'use strict';
+    const KEY='happyClub_v5';
+    const DEFAULT={name:'',exp:0,totalEarned:0,checkins:[],streak:0,maxStreak:0,lastCheckin:'',cards:[],city:'',cities:[],customCoords:{},eggs:0};
+    function load(){try{const r=localStorage.getItem(KEY);return r?Object.assign({},DEFAULT,JSON.parse(r)):Object.assign({},DEFAULT);}catch(e){return Object.assign({},DEFAULT);}}
+    function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+    let S=load();
+
+    const LEVELS=[{lv:1,name:'快乐新人',need:0},{lv:2,name:'快乐常客',need:50},{lv:3,name:'快乐先锋',need:150},{lv:4,name:'快乐主角',need:300},{lv:5,name:'快乐局局长',need:600}];
+    function levelInfo(){let cur=LEVELS[0],next=null;for(const L of LEVELS){if(S.totalEarned>=L.need){cur=L;next=LEVELS[LEVELS.indexOf(L)+1]||null;}}return{cur,next};}
+    function addExp(n){S.exp+=n;if(n>0)S.totalEarned+=n;save();renderProfile();}
+
+    const toastEl=document.getElementById('toast');let toastTimer;
+    function toast(msg){toastEl.textContent=msg;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2200);}
+
+    const profName=document.getElementById('profName'),profLevel=document.getElementById('profLevel'),profExpText=document.getElementById('profExpText'),profExpFill=document.getElementById('profExpFill');
+    function renderProfile(){
+        const li=levelInfo();profName.textContent=S.name||'蟹黄堡';profLevel.textContent='LV.'+li.cur.lv+' '+li.cur.name;profExpText.textContent='快乐值 '+S.exp;
+        if(li.next){const span=li.next.need-li.cur.need,got=S.totalEarned-li.cur.need;profExpFill.style.width=Math.max(0,Math.min(100,got/span*100))+'%';}
+        else profExpFill.style.width='100%';
+    }
+    document.getElementById('btnRename').addEventListener('click',()=>{const n=prompt('给自己起个快乐昵称：',S.name||'');if(n&&n.trim()){S.name=n.trim().slice(0,16);save();renderProfile();toast('欢迎你，'+S.name);}});
+    document.getElementById('btnReset').addEventListener('click',()=>{if(confirm('确定清空本机的打卡、快乐值、卡册、足迹和彩蛋吗？不可恢复。')){try{localStorage.removeItem(KEY);}catch(e){}S=Object.assign({},DEFAULT);renderAll();toast('数据已重置，快乐重新开始');}});
+
+    document.getElementById('flipCard').addEventListener('click',function(){this.classList.toggle('flipped');});
+
+    function renderBirth(){
+        const now=new Date();let y=now.getFullYear();
+        let next=new Date(y,3,21);
+        if(now>next){next=new Date(y+1,3,21);}
+        document.getElementById('birthDays').textContent=Math.ceil((next-now)/86400000);
+    }
+
+    function dkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+    function daysBetween(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000);}
+
+    function doCheckin(){
+        const today=dkey(new Date());
+        if(S.lastCheckin===today){toast('今天已经打过卡啦，明天再来');return;}
+        S.streak=(S.lastCheckin&&daysBetween(S.lastCheckin,today)===1)?S.streak+1:1;
+        if(S.streak>S.maxStreak)S.maxStreak=S.streak;
+        S.checkins.push(today);S.lastCheckin=today;
+        let rw=10;if(S.streak%7===0)rw+=20;
+        S.exp+=rw;S.totalEarned+=rw;save();renderCheckin();renderCalendar();renderBadges();
+        toast('打卡成功，快乐值 +'+rw+(S.streak%7===0?'（连续7天额外奖励！）':''));
+    }
+    document.getElementById('checkinBtn').addEventListener('click',doCheckin);
+    function renderCheckin(){
+        const done=S.lastCheckin===dkey(new Date()),b=document.getElementById('checkinBtn');
+        b.classList.toggle('done',done);b.textContent=done?'✅ 今日已打卡':'✨ 今日打卡';
+        document.getElementById('checkinHint').textContent=done?'今天已完成，明天再来攒快乐值':'今天还没打卡，点一下领 10 快乐值';
+        document.getElementById('statStreak').textContent=S.streak;
+        document.getElementById('statTotal').textContent=S.checkins.length;
+        document.getElementById('statExp').textContent=S.exp;
+    }
+    let calY,calM;(function(){const n=new Date();calY=n.getFullYear();calM=n.getMonth();})();
+    const DOW=['日','一','二','三','四','五','六'];
+    function renderCalendar(){
+        document.getElementById('calTitle').textContent=calY+'年'+(calM+1)+'月';
+        const g=document.getElementById('calGrid');g.innerHTML='';
+        DOW.forEach(w=>{const d=document.createElement('div');d.className='cal-dow';d.textContent=w;g.appendChild(d);});
+        const first=new Date(calY,calM,1).getDay(),days=new Date(calY,calM+1,0).getDate(),today=dkey(new Date());
+        for(let i=0;i<first;i++){const e=document.createElement('div');e.className='cal-day empty';g.appendChild(e);}
+        for(let day=1;day<=days;day++){
+            const k=calY+'-'+String(calM+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+            const c=document.createElement('div');c.className='cal-day';
+            if(S.checkins.includes(k))c.classList.add('done');if(k===today)c.classList.add('today');
+            c.textContent=day;g.appendChild(c);
+        }
+    }
+    document.getElementById('calPrev').addEventListener('click',()=>{calM--;if(calM<0){calM=11;calY--;}renderCalendar();});
+    document.getElementById('calNext').addEventListener('click',()=>{calM++;if(calM>11){calM=0;calY++;}renderCalendar();});
+
+    const BADGES=[
+        {ico:'🌟',nm:'初次点亮',cond:'完成首次打卡',ok:()=>S.checkins.length>=1},
+        {ico:'🔥',nm:'坚持不懈',cond:'连续打卡3天',ok:()=>S.maxStreak>=3},
+        {ico:'👑',nm:'一周之约',cond:'连续打卡7天',ok:()=>S.maxStreak>=7},
+        {ico:'👗',nm:'衣橱大成',cond:'集齐8套穿搭',ok:()=>S.cards.length>=8},
+        {ico:'📍',nm:'足迹达人',cond:'点亮一座城市',ok:()=>!!S.city},
+        {ico:'💛',nm:'快乐富翁',cond:'累计100快乐值',ok:()=>S.totalEarned>=100},
+        {ico:'🥚',nm:'彩蛋猎人',cond:'解锁全部彩蛋',ok:()=>S.eggs>=5}
+    ];
+    function renderBadges(){
+        const w=document.getElementById('badgeWall');w.innerHTML='';
+        BADGES.forEach(b=>{const el=document.createElement('div');el.className='badge'+(b.ok()?'':' locked');el.innerHTML='<div class="ico">'+(b.ok()?b.ico:'🔒')+'</div><div class="nm">'+b.nm+'</div><div class="cond">'+b.cond+'</div>';w.appendChild(el);});
+    }
+
+    // 20 句真实采访原话，按主题分 4 组，每组 5 句绑一款汉堡；来源见每条副标题
+    const QUOTE_SETS=[
+        [ // 开心汉堡 · 真实又可爱的他
+            ['我不怕熬夜，不怕失败，我可以重来。','— 2019 新浪娱乐专访'],
+            ['（被问离人生赢家还有多远）也就还有十万八千里，快了。','— 2019 新浪娱乐专访'],
+            ['（被问食量）三碗米饭。','— 2019 新浪娱乐专访'],
+            ['相比旅行去的地方，我更在意旅行去的人。','— 音乐之声独家对话'],
+            ['我的恢复方式很简单，吃一顿好吃的，这事儿就过去了。','— 采访']
+        ],
+        [ // 眨眼汉堡 · 快乐与做自己
+            ['无论如何，一定都要做自己。','— 采访'],
+            ['我一直追求的就是真实的自己跟松弛的状态，很快乐地给大家传达能量。','— 人民文娱专访'],
+            ['我觉得我是大丰收，每一个舞台对我来说都是一次重新认识。','— 人民文娱专访'],
+            ['谢谢你们来看我的演出。','— 演唱会现场'],
+            ['在准备的时候，就会发现很多好的能量和气场都会向你自己而来。','— 音乐之声独家对话']
+        ],
+        [ // 惊讶汉堡 · 关于准备与机会
+            ['机会是给予那些一直在做准备、但没准备好就得到的人。','— 音乐之声独家对话'],
+            ['我每次得到机会，都没觉得自己准备好，但我一直在努力准备着。','— 音乐之声独家对话'],
+            ['不用告诉自己要准备得多好，但一定要准备着，它是一个 ing 形式。','— 音乐之声独家对话'],
+            ['珍惜当下每一个状态下的自己，因为过了每一天就没有昨天的自己。','— 音乐之声独家对话'],
+            ['与其遗憾昨天、惆怅明天，不如努力先过好今天。','— 音乐之声独家对话']
+        ],
+        [ // 眯眼笑汉堡 · 关于成长
+            ['这些年的节奏，就是我要做的事的难度在前面跑，我在后面追。','— 人民文娱专访'],
+            ['我总想准备到最好再出发，但其实人永远没法达到心里的最好状态。','— 采访'],
+            ['紧张状态会无限循环，只要你往上爬、创造新目标，就一定会反复经历这些。','— 采访'],
+            ['身处当下的时代环境，我们难免缺乏安全感，但我依旧希望你们打开自己，跳出舒适圈。','— 采访'],
+            ['那么，你曾经想成为什么样的大人啊？','— 采访']
+        ]
+    ];
+    const cheerPop=document.getElementById('cheerPop');
+    function showCheer(group,counter){
+        const set=QUOTE_SETS[group];const n=counter%set.length;const c=set[n];
+        document.getElementById('cheerText').textContent=c[0];
+        document.getElementById('cheerSub').textContent=c[1];
+        document.getElementById('cheerPg').textContent='这只汉堡藏了 5 句 · 第 '+(n+1)+' / 5 句（再点我换下一句）';
+        cheerPop.classList.add('show');clearTimeout(showCheer._t);showCheer._t=setTimeout(()=>cheerPop.classList.remove('show'),4200);
+    }
+    const flyZone=document.getElementById('flyZone');
+    const BURGER_IMGS=['assets/burgers/mini/burger-happy.png','assets/burgers/mini/burger-wink.png','assets/burgers/mini/burger-surprise.png','assets/burgers/mini/burger-calm.png'];
+    for(let i=0;i<5;i++){
+        const b=document.createElement('img');b.className='fly-burger';b.src=BURGER_IMGS[i%BURGER_IMGS.length];b.alt='小汉堡';
+        b.style.left=(8+Math.random()*80)+'%';b.style.top=(10+Math.random()*70)+'%';
+        b.style.animationDuration=(5+Math.random()*5)+'s';b.style.animationDelay=(-Math.random()*5)+'s';
+        b.style.width=(40+Math.random()*20)+'px';b.style.height=b.style.width;
+        let counter=0;const group=i%BURGER_IMGS.length;
+        b.addEventListener('click',()=>{showCheer(group,counter++);});flyZone.appendChild(b);
+    }
+
+    const EVENTS=[
+        {date:'2018.11',cat:'综艺',title:'参加《声入人心》正式出道',desc:'凭借跨界唱法与外形走入大众视线。'},
+        {date:'2020.04',cat:'音乐作品',title:'发行首支个人单曲《Waking Now》',desc:'音乐生涯的个人起点。'},
+        {date:'2020.05',cat:'音乐作品',title:'主演音乐剧《魔女宅急便》中文版',desc:'音乐剧舞台上的重要角色。'},
+        {date:'2021.06',cat:'音乐作品',title:'主演音乐剧《也许美好结局》中文版',desc:'持续深耕音乐剧领域。'},
+        {date:'2022.04',cat:'音乐作品',title:'发布首张个人EP《如果我不是透明的》',desc:'第一张个人 EP。'},
+        {date:'2023.11',cat:'音乐作品',title:'发行EP《大世界的奇妙玩家》',desc:'并开启“捕梦日记”巡回音乐会。'},
+        {date:'2024.03',cat:'音乐作品',title:'主演音乐剧《我要你》',desc:'回归音乐剧舞台。'},
+        {date:'2024.06',cat:'音乐节',title:'参加户外音乐节竞演节目《闪光的夏天》',desc:'音乐节舞台上的亮眼表现。'},
+        {date:'2024.07',cat:'音乐作品',title:'发行EP《可是我最懂降落》',desc:'音乐作品持续更新。'},
+        {date:'2024.08',cat:'综艺',title:'参加《音乐缘计划》',desc:'原创音乐全纪实创演节目。'},
+        {date:'2024.10',cat:'演唱会',title:'发行首张实体专辑《除了快乐禁止入内》并开启巡演',desc:'同名巡演正式启程。'},
+        {date:'2024.10',cat:'综艺',title:'参与录制《心动的信号 第七季》',desc:'综艺舞台上的真实呈现。'},
+        {date:'2024.11',cat:'综艺',title:'参加《声生不息·大湾区季》',desc:'音乐交流节目。'},
+        {date:'2025.01',cat:'综艺',title:'登上央视春晚，表演《妥妥的》',desc:'首次登上春晚舞台。'},
+        {date:'2026.03',cat:'演唱会',title:'「除了快乐禁止入内」北京鸟巢演唱会',desc:'快乐局终章，两场连开。'}
+    ];
+    const CAT_COLORS={'演唱会':'#c94488','综艺':'#7b2cbf','音乐节':'#f5c903','音乐作品':'#9d4edd'};
+    let fYear='all',fCat='all';
+    function renderTimeline(){
+        const years=['all',...Array.from(new Set(EVENTS.map(e=>e.date.slice(0,4))))];
+        const yf=document.getElementById('yearFilters');yf.innerHTML='';
+        years.forEach(y=>{const b=document.createElement('button');b.className='filter-btn'+(y===fYear?' active':'');b.textContent=y==='all'?'全部年份':y+'年';b.onclick=()=>{fYear=y;renderTimeline();};yf.appendChild(b);});
+        const cats=['all','演唱会','综艺','音乐节','音乐作品'];
+        const cf=document.getElementById('catFilters');cf.innerHTML='';
+        cats.forEach(c=>{const b=document.createElement('button');b.className='filter-btn'+(c===fCat?' active':'');b.textContent=c==='all'?'全部类别':c;b.onclick=()=>{fCat=c;renderTimeline();};cf.appendChild(b);});
+        const list=document.getElementById('timelineList');list.innerHTML='';
+        const rows=EVENTS.filter(e=>(fYear==='all'||e.date.startsWith(fYear))&&(fCat==='all'||e.cat===fCat));
+        if(!rows.length){list.innerHTML='<div class="tl-empty">这个组合下暂时没有记录，换个筛选看看</div>';return;}
+        rows.forEach(e=>{
+            const d=document.createElement('div');d.className='tl-item';
+            d.innerHTML='<div class="tl-date">'+e.date+'<span class="tl-cat" style="background:'+CAT_COLORS[e.cat]+';">'+e.cat+'</span></div><div class="tl-title">'+e.title+'</div><div class="tl-desc">'+e.desc+'</div>';
+            list.appendChild(d);
+        });
+    }
+    document.getElementById('randomEvent').addEventListener('click',()=>{
+        const e=EVENTS[Math.floor(Math.random()*EVENTS.length)];
+        document.getElementById('randomResult').textContent='🎯 '+e.date+' · '+e.title;
+    });
+
+    function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+    const OUTFITS=[
+        {id:'o1', name:'红衣 · 追光',   scene:'演唱会', file:'hzhf-15', rare:'SSR', cls:'r-ssr'},
+        {id:'o2', name:'白西装 · 聚光', scene:'演唱会', file:'hzhf-23', rare:'SSR', cls:'r-ssr'},
+        {id:'o3', name:'粉绒外套',     scene:'写真',   file:'hzhf-33', rare:'SR',  cls:'r-sr'},
+        {id:'o4', name:'黄色造型',     scene:'音乐节', file:'hzhf-27', rare:'SR',  cls:'r-sr'},
+        {id:'o5', name:'金色花车',     scene:'巡游',   file:'hzhf-12', rare:'SR',  cls:'r-sr'},
+        {id:'o6', name:'蓝衬衫 · 比心', scene:'日常',   file:'hzhf-36', rare:'R',   cls:'r-r'},
+        {id:'o7', name:'卫衣少年',     scene:'日常',   file:'hzhf-05', rare:'R',   cls:'r-r'},
+        {id:'o8', name:'西装 · 舞台光', scene:'演唱会', file:'hzhf-01', rare:'N',   cls:'r-n'}
+    ];
+    // 旧版卡册数据迁移：只保留当前穿搭卡的 id
+    const _validIds=OUTFITS.map(o=>o.id);
+    S.cards=(S.cards||[]).filter(id=>_validIds.indexOf(id)!==-1);
+    function renderCollection(){
+        const box=document.getElementById('collection');box.innerHTML='';
+        OUTFITS.forEach(c=>{const owned=S.cards.includes(c.id),el=document.createElement('div');el.className='collect-card'+(owned?'':' locked');
+            el.innerHTML='<img src="assets/photos/'+c.file+'_thumb.jpg" alt="'+c.name+'"><div class="cn">'+(owned?c.name:'未解锁')+'</div><div class="rr" style="color:'+(c.rare==='SSR'?'#e69500':c.rare==='SR'?'#a02fd0':c.rare==='R'?'#2a7fd0':'#98a2ad')+';">'+c.scene+' · '+c.rare+'</div>';box.appendChild(el);});
+        document.getElementById('cardProgress').textContent='('+S.cards.length+'/'+OUTFITS.length+')';
+    }
+    document.getElementById('gachaBtn').addEventListener('click',()=>{
+        if(S.exp<10){toast('快乐值不足 10，先去每日打卡攒一攒');return;}
+        addExp(-10);const pool=[];
+        OUTFITS.forEach(c=>{const w=c.rare==='N'?50:c.rare==='R'?30:c.rare==='SR'?'15':5;for(let i=0;i<w;i++)pool.push(c);});
+        const p=pool[Math.floor(Math.random()*pool.length)],isNew=!S.cards.includes(p.id);
+        if(isNew){S.cards.push(p.id);save();renderBadges();}
+        renderCollection();
+        const stage=document.getElementById('gachaStage'),old=stage.querySelector('.gacha-card');if(old)old.remove();
+        const card=document.createElement('div');card.className='gacha-card '+p.cls;
+        card.innerHTML='<img src="assets/photos/'+p.file+'_thumb.jpg" alt="'+p.name+'"><div class="cn">'+p.name+'</div><div class="rr" style="color:#7b2cbf;">'+p.scene+' · '+p.rare+' · '+(isNew?'新卡':'重复')+'</div>';stage.appendChild(card);
+        document.getElementById('gachaMsg').textContent=isNew?'抽到新造型！已收进衣橱':'抽到重复造型了，再接再厉';
+    });
+
+    const DOG_SAYS=['汪！今天也要把快乐置顶首位。','主人，烦恼交给我保管，你只管开心。','摇尾巴中……检测到快乐值上升！','我陪你听《除了快乐禁止入内》好不好。','汪汪！蟹黄堡集合！'];
+    const BURGER_SAYS=['我是一个汉堡，但我只想给你快乐。','被咬一口也没关系，快乐会满出来。','躺在沙发上等你回家，这就是我的工作。','热忱黄才是最好看的应援色，我说的。','今天也要元气满满啊，堡堡们！'];
+    function bindBuddy(id,says){document.getElementById(id).addEventListener('click',()=>{document.getElementById('buddyBubble').textContent=says[Math.floor(Math.random()*says.length)];});}
+    bindBuddy('buddyDog',DOG_SAYS);bindBuddy('buddyBurger',BURGER_SAYS);
+
+    document.getElementById('generate-pass').addEventListener('click',()=>{
+        const name=document.getElementById('pass-name').value.trim()||'蟹黄堡';
+        document.getElementById('pass-name-show').textContent=name;
+        document.getElementById('pass-id').textContent=Math.floor(Math.random()*90000+10000);
+        const res=document.getElementById('pass-result');res.style.display='block';res.style.opacity='0';
+        setTimeout(()=>{res.style.transition='.6s ease';res.style.opacity='1';},20);
+    });
+
+    document.querySelectorAll('.sea-zone').forEach(z=>{
+        const cols=z.classList.contains('zone-b')?10:6,rows=z.classList.contains('zone-b')?12:8;
+        for(let i=0;i<cols*rows;i++){const d=document.createElement('div');d.className='light-dot';z.appendChild(d);}
+    });
+    document.querySelectorAll('.light-dot').forEach(d=>d.addEventListener('mouseenter',()=>{d.classList.add('lit');setTimeout(()=>d.classList.remove('lit'),800);}));
+    document.getElementById('light-all').addEventListener('click',()=>{
+        document.querySelectorAll('.light-dot').forEach((d,i)=>setTimeout(()=>d.classList.add('lit'),i*8));
+    });
+
+    const COORD={
+        '北京':[39.9042,116.4074],'上海':[31.2304,121.4737],'广州':[23.1291,113.2644],'深圳':[22.5431,114.0579],
+        '成都':[30.5728,104.0668],'重庆':[29.5630,106.5516],'杭州':[30.2741,120.1551],'南京':[32.0603,118.7969],
+        '武汉':[30.5928,114.3055],'西安':[34.3416,108.9398],'天津':[39.3434,117.3616],'苏州':[31.2989,120.5853],
+        '长沙':[28.2282,112.9388],'郑州':[34.7466,113.6254],'青岛':[36.0671,120.3826],'厦门':[24.4798,118.0894],
+        '昆明':[25.0389,102.7183],'哈尔滨':[45.8038,126.5350],'沈阳':[41.8057,123.4315],'大连':[38.9140,121.6147],
+        '济南':[36.6512,117.1201],'福州':[26.0745,119.2965],'合肥':[31.8206,117.2272],'南昌':[28.6829,115.8582],
+        '太原':[37.8706,112.5489],'石家庄':[38.0428,114.5149],'贵阳':[26.6470,106.6302],'南宁':[22.8170,108.3665],
+        '兰州':[36.0611,103.8343],'乌鲁木齐':[43.8256,87.6168],'拉萨':[29.6520,91.1721],'海口':[20.0440,110.1999],
+        '中国香港':[22.3193,114.1694],'中国澳门':[22.1987,113.5439],'中国台北':[25.0330,121.5654],
+        '无锡':[31.4912,120.3119],'宁波':[29.8683,121.5440],'温州':[27.9948,120.6994],'佛山':[23.0218,113.1214],
+        '东莞':[23.0207,113.7518],'珠海':[22.2710,113.5767],'中山':[22.5177,113.3926],'惠州':[23.1116,114.4162],
+        '泉州':[24.8742,118.6757],'莆田':[25.4310,119.0093],'漳州':[24.5126,117.6476],'龙岩':[25.0913,117.0293],
+        '徐州':[34.2058,117.2847],'常州':[31.8108,119.9736],'南通':[32.0164,120.9013],'扬州':[32.3943,119.4218],
+        '镇江':[32.1877,119.4255],'盐城':[33.3454,120.1619],'泰州':[32.4556,119.9236],'淮安':[33.6102,119.0213],
+        '连云港':[34.5966,119.2216],'宿迁':[33.9631,118.2753],'嘉兴':[30.7461,120.7552],'湖州':[30.8932,120.0867],
+        '绍兴':[30.0304,120.5820],'金华':[29.0792,119.6476],'衢州':[28.9379,118.8193],'舟山':[30.0185,122.1069],
+        '台州':[28.6561,121.4208],'丽水':[28.4512,119.9211],'芜湖':[31.3529,118.4340],'蚌埠':[32.9167,117.3894],
+        '阜阳':[32.8902,115.8145],'安庆':[30.5427,117.0514],'马鞍山':[31.6704,118.5087],'洛阳':[34.6197,112.4540],
+        '开封':[34.7971,114.3087],'南阳':[32.9906,112.5276],'许昌':[34.0357,113.8520],'焦作':[35.2229,113.2425],
+        '新乡':[35.3035,113.9270],'平顶山':[33.7724,113.1906],'宜昌':[30.6919,111.2865],'襄阳':[32.0091,112.1224],
+        '荆州':[30.3352,112.2393],'黄冈':[30.4466,114.8729],'十堰':[32.6293,110.7980],'岳阳':[29.3706,113.1291],
+        '衡阳':[26.8895,112.5723],'株洲':[27.8278,113.1338],'湘潭':[27.8293,112.9401],'常德':[29.0520,111.6991],
+        '九江':[29.7120,116.0018],'赣州':[25.8315,114.9359],'上饶':[28.4546,117.9435],'宜春':[27.8055,114.3936],
+        '烟台':[37.4638,121.4481],'潍坊':[36.7068,119.1611],'淄博':[36.8134,118.0580],'临沂':[35.1043,118.3564],
+        '济宁':[35.4143,116.5871],'威海':[37.5133,122.1250],'日照':[35.4158,119.5268],'德州':[37.4366,116.3590],
+        '唐山市':[39.6305,118.1802],'保定':[38.8741,115.4647],'廊坊':[39.5379,116.6836],'邯郸':[36.6256,114.5391],
+        '秦皇岛':[39.9352,119.6005],'张家口':[40.7686,114.8869],'承德':[40.9516,117.9638],'沧州':[38.3036,116.8388],
+        '大同':[40.0764,113.3001],'临汾':[36.0880,111.5190],'榆林':[38.2857,109.7347],'延安':[36.5857,109.4825],
+        '包头':[40.6574,109.8402],'呼和浩特':[40.8426,111.7492],'赤峰':[42.2580,118.9565],'通辽':[43.6523,122.2439],
+        '吉林市':[43.8379,126.5496],'长春':[43.8171,125.3235],'鞍山':[41.1086,122.9944],'锦州':[41.1190,121.1229],
+        '大庆':[46.5891,125.1325],'齐齐哈尔':[47.3543,123.9181],'牡丹江':[44.5548,129.6380],'佳木斯':[46.7986,130.3611],
+        '延吉':[42.9049,129.5078],'四平':[43.1667,124.3834],'松原':[45.1408,124.8245],
+        '桂林':[25.2739,110.2900],'柳州':[24.3264,109.4286],'北海':[21.4814,109.1201],'玉林':[22.6549,110.1810],
+        '三亚':[18.2528,109.5119],'汕头':[23.3537,116.6825],'湛江':[21.2707,110.3586],'肇庆':[23.0473,112.4696],
+        '绵阳':[31.4648,104.7411],'德阳':[31.1271,104.3962],'宜宾':[28.7706,104.6418],'泸州':[28.8714,105.4421],
+        '乐山':[29.5537,103.7656],'南充':[30.7890,106.0827],'自贡':[29.5644,104.7764],'攀枝花':[26.5806,101.7186],
+        '遵义':[27.7253,106.9270],'六盘水':[26.5932,104.8310],'安顺':[26.2547,105.9471],'毕节':[27.3019,105.2923],
+        '大理':[25.6065,100.2676],'丽江':[26.8721,100.2324],'曲靖':[25.5013,103.7960],'玉溪':[24.3509,102.5474],
+        '西宁':[36.6171,101.7782],'银川':[38.4872,106.2309],'吴忠':[37.9864,106.1989],'石嘴山':[39.0236,106.3854],
+        '克拉玛依':[45.5966,84.8891],'喀什':[39.4704,75.9898],'伊犁':[43.9218,81.3179],'昌吉':[44.0112,87.3040],
+        '日喀则':[29.2673,88.8813],'林芝':[29.6480,94.3620],'昌都':[31.1366,97.1773],'山南':[29.2376,91.7667],
+        '株洲市':[27.8278,113.1338],'郴州':[25.7759,113.0146],'娄底':[27.7016,112.0057],'邵阳':[27.2397,111.4690],
+        '益阳':[28.5826,112.3550],'张家界':[29.1171,110.4792],'怀化':[27.5503,109.9785],'永州':[26.4231,111.6086],
+        '宁德':[26.6653,119.5468],'南平':[26.6351,118.1768],'三明':[26.2637,117.6429],
+        '梅州':[24.2878,116.1224],'揭阳':[23.5507,116.4658],'潮州':[23.6564,116.6226],'云浮':[22.9295,112.0430],
+        '阳江':[21.8605,111.9822],'茂名':[21.6635,110.9163],'清远':[23.7052,113.0561],'韶关':[24.8165,113.5942],
+        '河源':[23.7463,114.6970],'汕尾':[22.7862,115.3750]
+    };
+    const HOME=[39.9919,116.3906];let tmap=null,markerLayer=null,lineLayer=null,mapMode='fallback';
+    function renderCityPills(){
+        const box=document.getElementById('cityPills');box.innerHTML='';
+        if(!S.cities.length){box.innerHTML='<span style="color:#7b2cbf;font-size:13px;opacity:.7;">还没有人点亮，成为第一个吧</span>';return;}
+        S.cities.forEach(c=>{const e=document.createElement('span');e.className='city-pill'+(c===S.city?' mine':'');e.textContent='📍 '+c;box.appendChild(e);});
+    }
+    function project(lon,lat){return[(lon-73)/62*760+20,(53-lat)/35*250+20];}
+    function updateMapLayers(){
+        if(!tmap||typeof TMap==='undefined')return;
+        if(markerLayer)markerLayer.setMap(null);if(lineLayer)lineLayer.setMap(null);
+        const styles={},geoms=[],lines=[];
+        const pts=[{city:'北京',coord:HOME,mine:false},...S.cities.filter(c=>COORD[c]).map(c=>({city:c,coord:COORD[c],mine:c===S.city}))];
+        pts.forEach((p,i)=>{
+            styles['s'+i]=new TMap.MarkerStyle({width:20,height:20,anchor:{x:10,y:10},color:p.mine?'#c94488':'#7b2cbf'});
+            geoms.push({id:'m'+i,styleId:'s'+i,position:new TMap.LatLng(p.coord[0],p.coord[1])});
+            if(p.city!=='北京')lines.push([new TMap.LatLng(p.coord[0],p.coord[1]),new TMap.LatLng(HOME[0],HOME[1])]);
+        });
+        try{
+            lineLayer=new TMap.MultiPolyline({map:tmap,styles:{line:new TMap.PolylineStyle({color:'#c94488',width:3,borderWidth:0,lineCap:'round'})},geometries:lines.map((p,i)=>({id:'l'+i,styleId:'line',paths:p}))});
+            markerLayer=new TMap.MultiMarker({map:tmap,styles:styles,geometries:geoms});
+        }catch(e){}
+    }
+    function initMap(){
+        const cfg=window._TMapSecurityConfig||{},host=cfg.serviceHost||'';
+        if(host.indexOf('__WB_HTTP_PORT__')!==-1||typeof TMap==='undefined'){renderFallbackMap();return;}
+        try{tmap=new TMap.Map('tmap-container',{zoom:4,center:new TMap.LatLng(35,105)});updateMapLayers();mapMode='map';document.getElementById('mapFallback').style.display='none';}
+        catch(e){renderFallbackMap();}
+    }
+    function renderFallbackMap(){
+        const fb=document.getElementById('mapFallback');fb.style.display='flex';fb.style.alignItems='center';fb.style.justifyContent='center';fb.style.flexDirection='column';
+        const pts=[{city:'北京',coord:HOME,mine:false},...S.cities.filter(c=>COORD[c]).map(c=>({city:c,coord:COORD[c],mine:c===S.city}))];
+        const home=project(HOME[1],HOME[0]);let lines='',dots='';
+        pts.forEach(p=>{const xy=project(p.coord[1],p.coord[0]);
+            if(p.city!=='北京')lines+='<line x1="'+xy[0]+'" y1="'+xy[1]+'" x2="'+home[0]+'" y2="'+home[1]+'" stroke="#c94488" stroke-width="1.6" opacity=".65"/>';
+            const color=p.mine?'#ffe666':'#7b2cbf',r=p.city==='北京'?7:(p.mine?6:4);
+            dots+='<circle cx="'+xy[0]+'" cy="'+xy[1]+'" r="'+r+'" fill="'+color+'"/><text x="'+(xy[0]+8)+'" y="'+(xy[1]+4)+'" fill="#fff" font-size="11">'+p.city+'</text>';
+        });
+        fb.innerHTML='<svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMid meet" style="width:100%;height:92%;">'+lines+dots+'</svg><div class="fb-tip">每座城市的快乐，都连向北京鸟巢 · 点亮城市后连线会出现</div>';
+    }
+    // 城市下拉：用坐标库全部城市填充
+    (function fillCitySelect(){
+        const sel=document.getElementById('citySelect');
+        Object.keys(COORD).sort((a,b)=>a.localeCompare(b,'zh')).forEach(name=>{
+            const o=document.createElement('option');o.textContent=name;o.value=name;sel.appendChild(o);
+        });
+    })();
+    // 自定义城市：库里有精确坐标则用之；没有则用名称生成稳定的大致坐标
+    function hashCoord(name){
+        let h=0;for(let i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;
+        const lat=18+(h%340)/10, lon=74+(Math.floor(h/340)%600)/10;
+        return [Number(lat.toFixed(4)),Number(lon.toFixed(4))];
+    }
+    function resolveCoord(name){
+        const key=Object.keys(COORD).find(k=>k===name||k.replace(/^中国/,'')===name.replace(/^中国/,''));
+        if(key)return {coord:COORD[key],exact:true,disp:key};
+        if(S.customCoords&&S.customCoords[name])return {coord:S.customCoords[name],exact:false,disp:name};
+        const c=hashCoord(name);
+        if(!S.customCoords)S.customCoords={};
+        S.customCoords[name]=c;save();
+        return {coord:c,exact:false,disp:name};
+    }
+    document.getElementById('lightCityBtn').addEventListener('click',()=>{
+        const custom=document.getElementById('cityCustom').value.trim();
+        const picked=document.getElementById('citySelect').value;
+        const city=custom||picked;
+        if(!city){toast('先选一座城市，或直接输入城市名');return;}
+        const r=resolveCoord(city);
+        COORD[r.disp]=r.coord;
+        S.city=r.disp;if(!S.cities.includes(r.disp))S.cities.push(r.disp);save();
+        renderCityPills();renderBadges();
+        if(mapMode==='map')updateMapLayers();else renderFallbackMap();
+        toast('已从 '+r.disp+' 点亮一条通往鸟巢的线'+(r.exact?'':'（大致位置）'));
+    });
+
+    const EGG_LINES=['🥚 第一只彩蛋出现：你已经找到了入口。','🥚 第二只彩蛋出现：快乐正在悄悄累积。','🥚 第三只彩蛋出现：蟹黄堡的默契不错。','🥚 第四只彩蛋出现：只剩最后一只了。','🏆 五只彩蛋集齐！恭喜解锁隐藏结局——你就是快乐局局局长！'];
+    function renderEggs(){
+        const grid=document.getElementById('eggGrid');grid.innerHTML='';
+        for(let i=1;i<=5;i++){
+            const c=document.createElement('div');c.className='egg-cell'+(S.eggs>=i?' unlocked':'');
+            c.innerHTML='<div class="ico">'+(S.eggs>=i?'🍔':'🥚')+'</div><div class="lbl">彩蛋 0'+i+'</div>';grid.appendChild(c);
+        }
+        document.getElementById('eggFinal').textContent=S.eggs>=5?'🏆 隐藏结局已解锁 · 你就是快乐局局局长':('已解锁 '+S.eggs+' / 5 枚彩蛋');
+    }
+    function unlockEgg(){
+        if(S.eggs>=5){toast('五只彩蛋已全部集齐');return;}
+        S.eggs++;save();renderEggs();renderBadges();
+        toast(EGG_LINES[S.eggs-1]);
+        if(S.eggs>=5)eggRain();
+    }
+    let tapCount=0,tapTimer;
+    document.getElementById('eggEmblem').addEventListener('click',()=>{
+        tapCount++;clearTimeout(tapTimer);
+        tapTimer=setTimeout(()=>tapCount=0,1200);
+        if(tapCount>=5){tapCount=0;unlockEgg();}
+        else if(tapCount>=3)toast('有东西在发光……再点点看');
+    });
+    let buf='';
+    function checkSecret(){
+        if(buf.indexOf('蟹黄堡')!==-1||buf.indexOf('xiehuangbao')!==-1){buf='';unlockEgg();}
+    }
+    // 拼音/英文键盘：keydown 逐字累积
+    document.addEventListener('keydown',e=>{
+        if(e.isComposing)return;
+        if(e.key&&e.key.length===1){buf=(buf+e.key.toLowerCase()).slice(-12);checkSecret();}
+    });
+    // 中文输入法：候选框上屏时 keydown 拿不到汉字，用 input/compositionend 捕获
+    document.addEventListener('compositionend',e=>{
+        if(e.data){buf=(buf+e.data).slice(-12);checkSecret();}
+    });
+    document.getElementById('eggHintBtn').onclick=()=>toast('线索：连点顶部汉堡徽标五次，或敲出粉丝名「蟹黄堡」（拼音 xiehuangbao 也行）。');
+    function eggRain(){
+        const cb=document.getElementById('confettiBox');
+        for(let i=0;i<80;i++){
+            const c=document.createElement('div');c.className='confetti';c.textContent='🍔';c.style.fontSize='20px';c.style.width='auto';c.style.height='auto';c.style.background='none';
+            c.style.left=Math.random()*100+'%';c.style.animationDuration=(Math.random()*3+2)+'s';c.style.animationDelay=Math.random()*2+'s';cb.appendChild(c);
+            setTimeout(()=>c.remove(),6000);
+        }
+    }
+
+    /* ===== 04 影像馆 ===== */
+    // 数据来源：公开百科与官方微博整理，平台为可搜索/观看的官方入口
+    const MEDIA=[
+        {name:'声入人心 第一季',year:2018,plat:'芒果TV',cat:'常驻综艺',icon:'🎤',eps:'整季常驻，出道舞台',desc:'以美声演唱成员身份参加，由此走入大众视野。代表作《光之心》。',url:'https://www.mgtv.com/s/%E5%A3%B0%E5%85%A5%E4%BA%BA%E5%BF%83'},
+        {name:'密室大逃脱 大神版 第四季',year:2022,plat:'芒果TV',cat:'常驻综艺',icon:'🔦',eps:'超前聚会 + 1-2、5-14 期',desc:'担任"密室坦克"，胆量稳定、团队感强，是这一季的常驻嘉宾。',url:'https://www.mgtv.com/s/%E5%AF%86%E5%AE%A4%E5%A4%A7%E9%80%83%E8%84%B1%E5%A4%A7%E7%A5%9E%E7%89%88'},
+        {name:'密室大逃脱 大神版 第五季',year:2023,plat:'芒果TV',cat:'常驻综艺',icon:'🔦',eps:'整季常驻',desc:'继续以常驻身份加盟，多次超前彩蛋出镜，表现松弛自然。',url:'https://www.mgtv.com/s/%E5%AF%86%E5%AE%A4%E5%A4%A7%E9%80%83%E8%84%B1%E5%A4%A7%E7%A5%9E%E7%89%88'},
+        {name:'密室大逃脱 大神版 第六季',year:2024,plat:'芒果TV',cat:'常驻综艺',icon:'🔦',eps:'超前聚会 + 1-2、9-10 期',desc:'再度回归大神版，逻辑与胆量兼具。',url:'https://www.mgtv.com/s/%E5%AF%86%E5%AE%A4%E5%A4%A7%E9%80%83%E8%84%B1%E5%A4%A7%E7%A5%9E%E7%89%88'},
+        {name:'名侦探学院 第六季',year:2023,plat:'芒果TV',cat:'常驻综艺',icon:'🕵️',eps:'第 3-8、13 期',desc:'飞行嘉宾，解谜推理表现亮眼，聪明细腻、逻辑在线。',url:'https://www.mgtv.com/s/%E5%90%8D%E4%BE%A6%E6%8E%A2%E5%AD%A6%E9%99%A2'},
+        {name:'名侦探学院 第七季',year:2023,plat:'芒果TV',cat:'常驻综艺',icon:'🕵️',eps:'第 1、2、11、12 期',desc:'参与演唱主题曲《要做就做南波万》，学院人气嘉宾。',url:'https://www.mgtv.com/s/%E5%90%8D%E4%BE%A6%E6%8E%A2%E5%AD%A6%E9%99%A2'},
+        {name:'17号音乐仓库 第二季',year:2024,plat:'浙江卫视',cat:'常驻综艺',icon:'🎧',eps:'整季常驻',desc:'音乐治愈系综艺，经营 Livehouse、翻唱无数金曲。',url:'https://s.weibo.com/weibo?q=17%E5%8F%B7%E9%9F%B3%E4%B9%90%E4%BB%93%E5%BA%93'},
+        {name:'17号音乐仓库 第三季',year:2025,plat:'浙江卫视',cat:'常驻综艺',icon:'🎧',eps:'第 7-9 期',desc:'继续以常驻身份用音乐治愈城市。',url:'https://s.weibo.com/weibo?q=17%E5%8F%B7%E9%9F%B3%E4%B9%90%E4%BB%93%E5%BA%93'},
+        {name:'音乐缘计划 第一季',year:2024,plat:'爱奇艺',cat:'常驻综艺',icon:'💫',eps:'整季常驻',desc:'演唱《Do U》《赫兹1520》等，两首均为当期热力值最高歌曲。',url:'https://so.iqiyi.com/so/q_%E9%9F%B3%E4%B9%90%E7%BC%98%E8%AE%A1%E5%88%92'},
+        {name:'音乐缘计划 第二季',year:2025,plat:'爱奇艺',cat:'常驻综艺',icon:'💫',eps:'整季常驻',desc:'多期飞行，尝试多种曲风，可塑性极强。',url:'https://so.iqiyi.com/so/q_%E9%9F%B3%E4%B9%90%E7%BC%98%E8%AE%A1%E5%88%92'},
+        {name:'天赐的声音 第五季',year:2024,plat:'腾讯视频',cat:'飞行综艺',icon:'🎶',eps:'第 8 期',desc:'飞行音乐合伙人，与合作歌手同台，唱功稳定。',url:'https://v.qq.com/x/search/?q=%E5%A4%A9%E8%B5%90%E7%9A%84%E5%A3%B0%E9%9F%B3'},
+        {name:'天赐的声音 第六季',year:2025,plat:'腾讯视频',cat:'飞行综艺',icon:'🎶',eps:'整季多期',desc:'多期飞行音乐合伙人，现场舞台质量高。',url:'https://v.qq.com/x/search/?q=%E5%A4%A9%E8%B5%90%E7%9A%84%E5%A3%B0%E9%9F%B3'},
+        {name:'跳进地理书的旅行 第一/二季',year:2023,plat:'芒果TV',cat:'飞行综艺',icon:'🌏',eps:'多期飞行',desc:'第二季第 3 期桂林站那段"永远年轻、永远相信相信的力量"广为流传。',url:'https://www.mgtv.com/s/%E8%B7%B3%E8%BF%9B%E5%9C%B0%E7%90%86%E4%B9%A6%E7%9A%84%E6%97%85%E8%A1%8C'},
+        {name:'青春环游记 第五季',year:2024,plat:'浙江卫视',cat:'飞行综艺',icon:'🧳',eps:'常驻/多期',desc:'户外旅行文旅综艺，性格开朗、游戏积极，综艺感十足。',url:'https://s.weibo.com/weibo?q=%E9%9D%92%E6%98%A5%E7%8E%AF%E6%B8%B8%E8%AE%B0'},
+        {name:'全员加速中·对战季',year:2024,plat:'芒果TV',cat:'飞行综艺',icon:'🏃',eps:'第 1、3、4、6-10、12 期',desc:'紫队队员，奔跑积极、反应迅速。',url:'https://www.mgtv.com/s/%E5%85%A8%E5%91%98%E5%8A%A0%E9%80%9F%E4%B8%AD'},
+        {name:'声生不息·大湾区季',year:2024,plat:'芒果TV',cat:'飞行综艺',icon:'🎙️',eps:'多期飞行演唱',desc:'展现流行与美声融合的独特唱腔。',url:'https://www.mgtv.com/s/%E5%A3%B0%E7%94%9F%E4%B8%8D%E6%81%AF%E5%A4%A7%E6%B9%BE%E5%8C%BA'},
+        {name:'你好星期六',year:'2024-2025',plat:'芒果TV',cat:'飞行综艺',icon:'📺',eps:'多期做客',desc:'多次做客，真诚有趣的综艺表现。',url:'https://www.mgtv.com/s/%E4%BD%A0%E5%A5%BD%E6%98%9F%E6%9C%9F%E5%85%AD'},
+        {name:'Lars\' Friday Night（LFN）',year:'2019-至今',plat:'微博',cat:'vlog',icon:'📹',eps:'每周五更新',desc:'他自己的微博视频系列，记录日常与幕后花絮，藏着"官方镜头外的生活"，是蟹黄堡每周五的固定期待。',url:'https://weibo.com/u/5599239416'},
+        {name:'OPEN WORLD 鸟巢演唱会',year:2026,plat:'线下现场',cat:'演唱会',icon:'🏟️',eps:'3 月 14、15 日 北京鸟巢',desc:'"除了快乐禁止入内"巡演登陆鸟巢，两场售罄，8 万满座。',url:'https://weibo.com/u/5599239416'},
+        {name:'除了快乐禁止入内 全国巡演',year:'2024-2026',plat:'线下现场',cat:'演唱会',icon:'🎆',eps:'上海/北京/成都/南京/厦门/澳门等 10 余城',desc:'首轮个人巡演，从 Livehouse 一路唱到鸟巢。',url:'https://weibo.com/u/5599239416'},
+    ];
+    const MEDIA_PLATS=['全部平台','芒果TV','腾讯视频','爱奇艺','浙江卫视','微博','线下现场'];
+    const MEDIA_CATS=['全部类型','常驻综艺','飞行综艺','vlog','演唱会'];
+    let mPlat='全部平台',mCat='全部类型';
+    const mediaGrid=document.getElementById('mediaGrid');
+    function renderMedia(){
+        const list=MEDIA.filter(m=>(mPlat==='全部平台'||m.plat===mPlat)&&(mCat==='全部类型'||m.cat===mCat));
+        mediaGrid.innerHTML='';
+        if(!list.length){mediaGrid.innerHTML='<div class="media-empty">这个组合暂时没有收录，换个筛选看看～</div>';return;}
+        list.forEach(m=>{
+            const c=document.createElement('div');c.className='media-card';
+            c.innerHTML='<span class="media-cat">'+m.icon+'</span><span class="media-plat">'+m.plat+'</span>'+
+                '<h4>'+m.name+'</h4><span class="media-year">'+m.year+' · '+m.cat+'</span>'+
+                '<div class="media-meta">'+m.eps+'</div>';
+            c.onclick=()=>openMedia(m);mediaGrid.appendChild(c);
+        });
+    }
+    (function(){
+        const pf=document.getElementById('mediaPlatFilters'),cf=document.getElementById('mediaCatFilters');
+        MEDIA_PLATS.forEach(p=>{const b=document.createElement('button');b.className='filter-btn'+(p===mPlat?' active':'');b.textContent=p;b.onclick=()=>{mPlat=p;renderMediaFilterBtns();renderMedia();};pf.appendChild(b);});
+        MEDIA_CATS.forEach(c=>{const b=document.createElement('button');b.className='filter-btn'+(c===mCat?' active':'');b.textContent=c;b.onclick=()=>{mCat=c;renderMediaFilterBtns();renderMedia();};cf.appendChild(b);});
+    })();
+    function renderMediaFilterBtns(){
+        document.querySelectorAll('#mediaPlatFilters .filter-btn').forEach((b,i)=>b.classList.toggle('active',MEDIA_PLATS[i]===mPlat));
+        document.querySelectorAll('#mediaCatFilters .filter-btn').forEach((b,i)=>b.classList.toggle('active',MEDIA_CATS[i]===mCat));
+    }
+    function openMedia(m){
+        document.getElementById('mmTag').textContent=m.cat;
+        document.getElementById('mmTitle').textContent=m.name;
+        document.getElementById('mmDesc').textContent=m.desc;
+        document.getElementById('mmInfo').innerHTML='<b>年份：</b>'+m.year+'<br><b>平台：</b>'+m.plat+'<br><b>出场：</b>'+m.eps;
+        const link=document.getElementById('mmLink');link.href=m.url;link.textContent='去'+m.plat+'看 ↗';
+        if(m.plat==='线下现场'||m.plat==='微博'||m.plat==='浙江卫视')link.textContent='去微博看相关 ↗';
+        document.getElementById('mediaModal').classList.add('open');
+        addExp(1);
+    }
+
+    /* ===== 05 照片墙 ===== */
+    // 照片来自用户的 hzhf 壁纸文件夹，按画面内容分类
+    const PHOTOS=[
+        {file:'hzhf-01',cap:'西装 · 舞台光',cat:'stage'},
+        {file:'hzhf-02',cap:'灯下的侧脸',cat:'portrait'},
+        {file:'hzhf-03',cap:'霓虹游乐场',cat:'daily'},
+        {file:'hzhf-04',cap:'回眸 · 暖光',cat:'portrait'},
+        {file:'hzhf-05',cap:'卫衣少年',cat:'daily'},
+        {file:'hzhf-06',cap:'白衬衫 · 拍立得',cat:'portrait'},
+        {file:'hzhf-07',cap:'白衬衫 · 托腮',cat:'portrait'},
+        {file:'hzhf-08',cap:'MIRACLE 现场',cat:'stage'},
+        {file:'hzhf-09',cap:'红衣比耶',cat:'portrait'},
+        {file:'hzhf-10',cap:'灯海与手写信',cat:'stage'},
+        {file:'hzhf-11',cap:'台下的片刻',cat:'daily'},
+        {file:'hzhf-12',cap:'金色花车',cat:'stage'},
+        {file:'hzhf-13',cap:'舞台群像',cat:'stage'},
+        {file:'hzhf-14',cap:'逆光剪影',cat:'daily'},
+        {file:'hzhf-15',cap:'红衣 · 追光',cat:'stage'},
+        {file:'hzhf-16',cap:'环形舞台',cat:'stage'},
+        {file:'hzhf-17',cap:'皮衣侧影',cat:'portrait'},
+        {file:'hzhf-18',cap:'舞台高能瞬间',cat:'stage'},
+        {file:'hzhf-19',cap:'低头的侧脸',cat:'portrait'},
+        {file:'hzhf-20',cap:'遮脸比心',cat:'portrait'},
+        {file:'hzhf-21',cap:'综艺合照',cat:'daily'},
+        {file:'hzhf-22',cap:'花车巡游',cat:'stage'},
+        {file:'hzhf-23',cap:'白西装 · 聚光',cat:'stage'},
+        {file:'hzhf-24',cap:'伸手 · 白衣',cat:'stage'},
+        {file:'hzhf-25',cap:'彩色舞台服',cat:'stage'},
+        {file:'hzhf-26',cap:'舞台上的黄',cat:'stage'},
+        {file:'hzhf-27',cap:'黄色造型',cat:'stage'},
+        {file:'hzhf-28',cap:'手写的话',cat:'daily'},
+        {file:'hzhf-29',cap:'窗边的绿',cat:'daily'},
+        {file:'hzhf-30',cap:'花车上的他',cat:'stage'},
+        {file:'hzhf-31',cap:'托腮 · 黑色',cat:'portrait'},
+        {file:'hzhf-32',cap:'霓虹舞台',cat:'stage'},
+        {file:'hzhf-33',cap:'粉绒外套',cat:'portrait'},
+        {file:'hzhf-34',cap:'蓝衬衫 · 伸手',cat:'portrait'},
+        {file:'hzhf-35',cap:'手写的祝福',cat:'stage'},
+        {file:'hzhf-36',cap:'比心 · 蓝衬衫',cat:'portrait'},
+        {file:'hzj-01',cap:'鸟巢·星空看台',cat:'group'},
+        {file:'hzj-02',cap:'灯海·演出现场',cat:'group'},
+        {file:'hzj-03',cap:'灯海中的身影',cat:'group'},
+        {file:'hzj-04',cap:'白西装·演出夜',cat:'group'},
+        {file:'hzj-05',cap:'舞台上的他',cat:'group'},
+        {file:'hzj-06',cap:'侧影·演出间隙',cat:'group'},
+        {file:'hzj-07',cap:'灯海与舞台',cat:'group'},
+        {file:'hzj-08',cap:'黄衣·舞台全景',cat:'group'},
+        {file:'hzj-09',cap:'舞台·大合照',cat:'group'},
+        {file:'hzj-10',cap:'拍立得·演出留影',cat:'group'},
+        {file:'hzj-11',cap:'灯海中的舞台',cat:'group'},
+        {file:'hzj-12',cap:'拍立得·笑容',cat:'group'},
+        {file:'hzj-13',cap:'红衣·现场',cat:'group'},
+        {file:'hzj-14',cap:'侧颜·演出中',cat:'group'},
+        {file:'hzj-15',cap:'鸟巢·全景',cat:'group'},
+        {file:'hzj-16',cap:'舞台·追光',cat:'group'},
+        {file:'hzj-17',cap:'舞台中央',cat:'group'},
+        {file:'hzj-18',cap:'灯海·合唱时刻',cat:'group'},
+        {file:'hzj-19',cap:'侧影·舞台边',cat:'group'},
+        {file:'hzj-20',cap:'演出现场',cat:'group'},
+        {file:'hzj-21',cap:'绿衣·舞台',cat:'group'},
+        {file:'hzj-22',cap:'俯瞰·灯海',cat:'group'},
+        {file:'hzj-23',cap:'黄衣·灯海',cat:'group'},
+        {file:'hzj-24',cap:'侧影·绿衣',cat:'group'},
+        {file:'hzj-25',cap:'舞台·聚光',cat:'group'},
+        {file:'hzj-26',cap:'舞台全景',cat:'group'},
+        {file:'hzj-27',cap:'灯海·仰望',cat:'group'},
+        {file:'hzj-28',cap:'黄衣·比心',cat:'group'},
+        {file:'hzj-29',cap:'拍立得·留影',cat:'group'},
+        {file:'hzj-30',cap:'绿衣·侧影',cat:'group'},
+        {file:'hzj-31',cap:'白衣·舞台',cat:'group'},
+        {file:'hzj-32',cap:'灯海·俯瞰',cat:'group'},
+        {file:'hzj-33',cap:'红衣·现场',cat:'group'},
+        {file:'hzj-34',cap:'俯瞰·观众席',cat:'group'},
+        {file:'hzj-35',cap:'金发·演出',cat:'group'},
+        {file:'hzj-36',cap:'拍立得·瞬间',cat:'group'},
+        {file:'hzj-37',cap:'金色·外套',cat:'group'},
+        {file:'hzj-38',cap:'灯海·歌声',cat:'group'},
+        {file:'hzj-39',cap:'侧脸·演出中',cat:'group'},
+        {file:'hzj-40',cap:'鸟巢·夜色',cat:'group'},
+        {file:'hzj-41',cap:'舞台与灯海',cat:'group'},
+        {file:'hzj-42',cap:'俯瞰·全场',cat:'group'},
+        {file:'hzj-43',cap:'现场·全景',cat:'group'},
+        {file:'hzj-44',cap:'灯海·精彩一夜',cat:'group'},
+        {file:'hzj-45',cap:'花车·巡游',cat:'group'},
+        {file:'hzj-46',cap:'舞台·全景',cat:'group'},
+        {file:'hzj-47',cap:'鸟巢·谢幕',cat:'group'},
+    ];
+    const POST_NOTES=[
+        {src:'26.07.04 · 内蒙古',body:'很高兴还没有到很冷的时候🐱\n很高兴雨很适时的停了🦊\n很高兴看到了很美丽的草原🐱\n很高兴我们又在这里见面了😍\n#微博演出季#'},
+        {src:'08.01 · 合肥',body:'炎热又开心的合肥夜晚\n愉快又尽兴的一次见面\n祝大家继续生活顺利🐣'},
+        {src:'05.03 · 泸州',body:'5.3 泸州\n还好停雨了 还好没那么热也没那么晒\n还好我们见面了 开心加倍🤗'},
+        {src:'05.04 · 常州',body:'5.4 常州\n又来常州哈哈哈哈又是超级开心的一天\n感谢所有来到现场的你们\n希望今晚的大家也都和我一样开心😊'},
+        {src:'26.05.23 · 江苏扬州',body:'虽然没有夕阳 但是也见到了最美的黄🥰\n但是没有下雨 所以也见到了更开心的你们😁\n感谢一切都很好 感谢扬州的大家❤️度过了超级开心的一小时😮\n#遇见音乐遇见爱#'},
+        {src:'26.05.05 · 江西婺源',body:'5.5 婺源\n在美好的夏天开心见面了\n有超级好看的黄色和烟花\n虽然假期结束了\n但是我相信大家肯定会继续开心的🤗\n#假日音乐节##微博演出季#'},
+        {src:'盛夏',body:'美好的盛夏又多了一次美好的见面😍\n愿大家的这个夏天也是开心完满的😍\n#有音乐的夏天#'},
+        {src:'08.08',body:'还好是一个清爽有风的夜晚\n还好我们顺利相见\n感谢辛苦的大家一起度过一个充实的周末\n八月一切都会开心的🐣'},
+        {src:'26.04.24 · 北京',body:'这场限定春日快乐局玩得很开心！\n也收到了大家满满的热情和爱意💛\n这个春天，继续见面吧🐣'},
+        {src:'26.03.15 · 北京鸟巢',body:'鸟巢落幕\n"除了快乐禁止入内"的大家都顺利通关啦\n开心 感动 爽\n持续将近一年的内心全部期盼终于实现，所有的焦虑困惑也都化为了快乐能量得以释放\n感谢鸟巢，感谢帮我实现和搭建梦想的工作人员们，感谢所有愿意跟我共享这段回忆奔赴而来的观众们，感谢每一张笑脸，感谢每一滴眼泪，感谢每一句歌声，感谢不下雨的天空，感谢闪耀的夜晚，感谢梦想，感谢热爱，感谢快乐，感谢遗憾，感谢质疑，感谢音乐，感谢所有的一切…\n但是这一切不是终点，而是新的起点'},
+        {src:'06.01 · 武汉',body:'五月的最后一天 很开心我们在武汉度过😘\n六月的第一天 很开心收到大家的祝福（虽然其实跟我关系不大了🐱）\n但是至少 希望我们都保持童心 去继续生活的冒险👻'},
+        {src:'07.05',body:'又是一个快乐又终于晴朗的晚上！\n又是一个唱爽的晚上！\n又是一个美好的相见！\n开心！ 晚安！'},
+    ];
+    const photoGrid=document.getElementById('polaroidGrid');
+    const PIN_COLORS=['#ff6b9d','#ffd23d','#6bc5ff','#b388ff','#7fe0a8','#ff9f68'];
+    const BUNTING=['#a8d8ff','#ffc4dd','#fff3c4','#d9c2ff','#bff0d4','#ffd0b0','#c9e8ff','#ffc4dd'];
+    // 三角彩旗只生成一次
+    (function(){
+        const box=document.querySelector('.board-bunting');
+        if(!box)return;
+        for(let i=0;i<16;i++){
+            const f=document.createElement('i');
+            f.style.left=(i*6.25+0.6)+'%';
+            f.style.setProperty('--c',BUNTING[i%BUNTING.length]);
+            box.appendChild(f);
+        }
+    })();
+    function shuffle(a){const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+    let photoCat='all';
+    function renderPhotos(){
+        photoGrid.innerHTML='';
+        const list=PHOTOS.filter(p=>photoCat==='all'||p.cat===photoCat);
+        shuffle(list).forEach(p=>{
+            const d=document.createElement('div');d.className='polaroid';
+            const r=(Math.random()*18-9).toFixed(1),s=(0.92+Math.random()*.16).toFixed(2);
+            d.style.setProperty('--r',r+'deg');d.style.setProperty('--s',s);
+            d.style.zIndex=String(1+Math.floor(Math.random()*18));
+            d.style.setProperty('--pin',PIN_COLORS[Math.floor(Math.random()*PIN_COLORS.length)]);
+            d.innerHTML='<span class="pin"></span><img src="assets/photos/'+p.file+'_thumb.jpg" loading="lazy" alt="'+p.cap+'"><span class="cap">'+p.cap+'</span>';
+            d.onclick=()=>openPhoto(p);photoGrid.appendChild(d);
+        });
+    }
+    document.getElementById('photoFilters').addEventListener('click',e=>{
+        const b=e.target.closest('button');if(!b)return;
+        document.querySelectorAll('#photoFilters button').forEach(x=>x.classList.remove('active'));
+        b.classList.add('active');        photoCat=b.dataset.cat;renderPhotos();
+        if(window.__SFX)window.__SFX.click();
+    });
+    function openPhoto(p){
+        document.getElementById('pmImg').src='assets/photos/'+p.file+'.jpg';
+        document.getElementById('pmCap').textContent=p.cap+' · 黄子弘凡';
+        const note=document.getElementById('pmNote');
+        // 演出合照(hzj-*)在照片下方附上他当时写下的真实微博；写话与照片不逐张对应，取一条展示
+        if(p.file.indexOf('hzj-')===0){
+            const nc=POST_NOTES[Math.abs(hashStr(p.file))%POST_NOTES.length];
+            document.getElementById('pmNoteSrc').textContent='💬 演出后他写下的话 · '+nc.src;
+            document.getElementById('pmNoteBody').textContent=nc.body;
+            note.classList.add('show');
+        }else{
+            note.classList.remove('show');
+        }
+        document.getElementById('photoModal').classList.add('open');
+        addExp(1);
+    }
+    function hashStr(str){let h=0;for(let i=0;i<str.length;i++){h=(h<<5)-h+str.charCodeAt(i);h|=0;}return h;}
+    document.getElementById('randomPhoto').addEventListener('click',()=>{
+        const p=PHOTOS[Math.floor(Math.random()*PHOTOS.length)];openPhoto(p);toast('今天的幸运照片是他 🎉');
+    });
+    document.getElementById('resetPhoto').addEventListener('click',()=>{renderPhotos();toast('照片墙重新钉好了');});
+
+    /* ===== 06 倾听我 ===== */
+    // 文案均为公开可查的真实来源片段（微博/节目/现场），不编造
+    const LETTERS=[
+        {src:'Lars\' Friday Night · 微博',date:'2019 至今',icon:'💌',body:'一开始记录，是想给大家分享平时看不到的日常。到后来分享一点歌，或者去到处吃好吃的，再到现在工作中的各种记录、彩蛋、幕后花絮——都用 LFN 记着。也谢谢大家能从这么多 LFN 里收获开心和美好，这也是我的初衷。'},
+        {src:'跳进地理书的旅行 第二季 · 桂林',date:2024,icon:'⛰️',body:'希望每一天都很开心，可能会累，但是累不到心。你内心那把火，永远都是燃着的。永远年轻，永远看破长夜漫漫，永远真诚，永远善良，永远充满希望，永远相信"相信"的力量。相信自己，相信每一个人。'},
+        {src:'关于运气 · 微博',date:'粉丝广泛引用',icon:'🍀',body:'如果大家有想要花光所有运气去再见的 ta，或者去做的事，那就去做吧。运气不会花完的，因为我能一直给你们带来好运。'},
+        {src:'《除了快乐禁止入内》专辑',date:'2024.10.11',icon:'🎵',body:'就去成为，你想成为的那个大人吧，继续兴致盎然跟世界交手啊。把快乐置顶首位——标题就这么定了：除了快乐，禁止入内。'},
+        {src:'鸟巢演唱会 · OPEN WORLD',date:'2026.03.14-15',icon:'🏟️',body:'此刻，在现场。我们约好，要永远向璀璨处远航。演唱会会结束，但快乐永远不会结束——感谢光临，我的生命。'},
+        {src:'给蟹黄堡 · 生日与日常',date:'04.21',icon:'🎂',body:'作为国家体育场"未来主场"计划首位入选歌手，鸟巢两日连开、门票全数售罄。26 岁刷新华语乐坛纪录。而他说得最多的，还是那句：我们鸟巢见。'},
+    ];
+    const letterList=document.getElementById('letterList');
+    LETTERS.forEach(l=>{
+        const d=document.createElement('div');d.className='letter';
+        d.innerHTML='<span class="letter-seal">'+l.icon+'</span><div class="letter-src">'+l.src+'</div>'+
+            '<div class="letter-body">'+l.body+'</div><span class="letter-more">▾ 展开全文</span>'+
+            '<div class="letter-date">'+l.date+'</div>';
+        d.onclick=()=>{
+            const open=d.classList.toggle('open');
+            d.querySelector('.letter-more').textContent=open?'▴ 收起':'▾ 展开全文';
+            if(open)addExp(1);
+        };
+        letterList.appendChild(d);
+    });
+
+    // 弹窗关闭（两个 modal 的 × 与遮罩）
+    document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.close).classList.remove('open'));
+    ['mediaModal','photoModal'].forEach(id=>{
+        document.getElementById(id).addEventListener('click',e=>{if(e.target.id===id)e.currentTarget.classList.remove('open');});
+    });
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('mediaModal').classList.remove('open');document.getElementById('photoModal').classList.remove('open');}});
+
+    /* ===== v9 演出回顾：真实数据 + 交互 ===== */
+    // B站鸟巢Day2全程视频（官方饭拍合集，带时间轴）
+    const NEST_BV='BV1nYwBzwEVK';
+    // Day2 3.15 曲目 + 时间（秒），据B站全程视频整理
+    const SETLIST_DAY2=[
+        {no:1,nm:'除了快乐禁止入内',t:0,play:1},
+        {no:2,nm:'Miracle',t:292},
+        {no:3,nm:'Talking',t:485,talk:1},
+        {no:4,nm:'逐梦',t:702},
+        {no:5,nm:'那些喊给天空的',t:933,moment:'🎢 坐着"跳楼机"唱'},
+        {no:6,nm:'烂歌',t:1147},
+        {no:7,nm:'末日狂奔',t:1383},
+        {no:8,nm:'柯南',t:1652},
+        {no:9,nm:'替天行盗',t:1859,moment:'🏎️ 开卡丁车燃唱'},
+        {no:10,nm:'Talking',t:2069,talk:1},
+        {no:11,nm:'Waking Now',t:2215},
+        {no:12,nm:'卧虎藏龙',t:2382},
+        {no:13,nm:'Talking',t:2569,talk:1},
+        {no:14,nm:'红移',t:2702},
+        {no:15,nm:'奇观',t:2940},
+        {no:16,nm:'捕梦 + 飞（小狗飞机绕场）',t:3161,moment:'✈️ 乘小狗飞机演绎'},
+        {no:17,nm:'Talking',t:3662,talk:1},
+        {no:18,nm:'Sillage',t:3740},
+        {no:19,nm:'上升的一切',t:3980,moment:'🎈 秋千上升间演唱'},
+        {no:20,nm:'歌行四方',t:4265},
+        {no:21,nm:'OST串烧（骊龙吟+刃火无涯+问鼎+狂澜+谭中月+来者何人+不绝+笑饮孤鸿）',t:4468},
+        {no:22,nm:'Talking',t:5238,talk:1},
+        {no:23,nm:'如果我们不曾相遇',t:5331},
+        {no:24,nm:'花车环场串烧（日出舞台+无想+有光+Do U+歌谣）',t:5571,moment:'🍔 汉堡花车巡游'},
+        {no:25,nm:'Talking 介绍到场朋友',t:6186,talk:1},
+        {no:26,nm:'青火',t:6406,moment:'🔥 惊喜曲目 万人合唱'},
+        {no:27,nm:'万象回响',t:6677,moment:'🌟 鸟巢专属新歌'},
+        {no:28,nm:'Talking 讲万象回响',t:6917,talk:1},
+        {no:29,nm:'点歌（行走的鱼+人鱼的眼泪+一点+爱与诚）',t:6984},
+        {no:30,nm:'要去有你在的地方',t:7850},
+        {no:31,nm:'Talking 感谢+大合影',t:8137,talk:1},
+        {no:32,nm:'礼物',t:8526,moment:'🎁 手写信环节'},
+        {no:33,nm:'VCR（过去现在未来）',t:8849,talk:1},
+        {no:34,nm:'送别',t:9047,moment:'🕊️ 声入人心初登场曲目'},
+        {no:35,nm:'成为你想成为的大人',t:9188},
+        {no:36,nm:'Talking',t:9348,talk:1},
+        {no:37,nm:'The Greatest Show + 退场',t:9735}
+    ];
+    // Day1 3.14 与 Day2 的差异曲目
+    const DAY1_NOTE='Day1（3.14）大体相同，差异在：无《万象回响》、无《如果我们不曾相遇》，多了《我是如此相信》《是我，也是我们》《友谊地久天长》；点歌环节为《赫兹1520+好运来+Can you feel the love tonight+Monsters》。结尾曲为《友谊地久天长》。';
+    const DAY2_NOTE='Day2（3.15）含鸟巢专属新歌《万象回响》，点歌环节为《行走的鱼+人鱼的眼泪+一点+爱与诚》，结尾《The Greatest Show》。';
+
+    const MOMENTS=[
+        {ico:'🍔',t:'汉堡空降开场',d:'黄子弘凡乘巨型汉堡从天而降，掀翻鸟巢夜空。'},
+        {ico:'🎮',t:'游戏手柄舞台',d:'主舞台是一个放大的游戏机手柄，延伸台直通观众。'},
+        {ico:'🎢',t:'跳楼机',d:'坐着"跳楼机"唱《那些喊给天空的》，少年意气直冲云霄。'},
+        {ico:'✈️',t:'小狗飞机',d:'乘"小狗飞机"演绎《捕梦》，绕场飞越全场。'},
+        {ico:'🏎️',t:'卡丁车',d:'开着"卡丁车"燃唱《替天行盗》，热血拉满。'},
+        {ico:'🖥️',t:'128米环形冰屏',d:'超大面积定制大屏+裸眼3D，沉浸式视觉。'},
+        {ico:'💌',t:'手写信感谢',d:'哽咽落泪，以手写信说"谢谢你让我参与你的人生"。'},
+        {ico:'🎡',t:'汉堡花车巡游',d:'巨型汉堡花车缓缓巡游，把快乐氛围拉满。'},
+        {ico:'🌟',t:'鸟巢专属新歌',d:'《万象回响》在更大的场域打开新的表达维度。'}
+    ];
+
+    // 全国巡演 19 城 33 场（据百度百科演出行程）
+    const TOUR=[
+        {d:'2024.10.26',c:'上海',v:'梅赛德斯-奔驰文化中心',n:1},
+        {d:'2024.11.16',c:'北京',v:'华熙LIVE·五棵松',n:1},
+        {d:'2024.12.07',c:'成都',v:'东安湖体育公园多功能体育馆',n:1},
+        {d:'2024.12.21',c:'南京',v:'青奥体育公园体育馆',n:1},
+        {d:'2024.12.28',c:'厦门',v:'奥林匹克体育中心凤凰体育馆',n:1},
+        {d:'2025.02.22-23',c:'澳门',v:'银河综艺馆',n:2},
+        {d:'2025.03.22-23',c:'西安',v:'奥林匹克体育中心体育馆',n:2},
+        {d:'2025.04.19-20',c:'杭州',v:'奥体中心体育馆',n:2},
+        {d:'2025.05.10-11',c:'重庆',v:'华熙LIVE·鱼洞',n:2},
+        {d:'2025.05.24-25',c:'广州',v:'宝能国际体育演艺中心',n:2},
+        {d:'2025.07.12-13',c:'天津',v:'奥林匹克中心体育馆',n:2},
+        {d:'2025.08.02-03',c:'深圳',v:'大运中心体育馆',n:2},
+        {d:'2025.08.16-17',c:'合肥',v:'少荃体育中心体育馆',n:2},
+        {d:'2025.09.06-07',c:'武汉',v:'国际博览中心',n:2},
+        {d:'2025.09.20-21',c:'太原',v:'山西体育中心汾酒体育馆',n:2},
+        {d:'2025.11.15-16',c:'郑州',v:'奥林匹克体育中心体育馆',n:2},
+        {d:'2025.11.22-23',c:'上海',v:'浦发银行东方体育中心',n:2},
+        {d:'2025.12.06-07',c:'哈尔滨',v:'国际会展体育中心体育馆',n:2},
+        {d:'2025.12.20-21',c:'长沙',v:'湖南国际会展中心芒果馆',n:2}
+    ];
+
+    // 音乐节 50 场（据官方"乐游五十章"汇总 + 百度百科）
+    const FESTS={
+        '2023':['08.05 乌兰布统国际音乐节','08.13 横店OST音乐节','10.01 常州太湖湾音乐节','10.06 淮安洪泽湖畔银河左岸音乐节','10.15 佛山谷德乐克音乐节','10.29 南京江豚音乐节','11.04 杭州不止音乐节','11.25 重庆唛恩音乐节','12.16 广州星巢秘境音乐节','12.17 南宁WPOP音乐节','12.24 哈尔滨北鱼太阳岛冰雪音乐节','12.31 三亚草莓音乐节'],
+        '2024':['01.01 深圳国潮音乐嘉年华','01.28 西双版纳超级绿洲音乐节','03.10 杭州绿野仙踪星巢音乐节','04.14 瑞丽MAMA-ROCK音乐节','05.02 南京咪豆音乐节','05.03 常州太湖湾音乐节','05.05 青岛嗨ME青春音乐节','05.18 无锡太湖音乐节','05.26 北京热NOW音乐节','06.02 宜兴阳羡山湖音乐节','06.02 南昌银河左岸音乐节','07.27 张北草原音乐节','08.04 贵阳Z纪元银河左岸音乐节','08.10 扬州枣林湾音乐节','08.11 沈阳玫瑰音乐节','09.16 大连LMF音乐节','09.17 北京明潮千帆音乐节','10.01 南京咪豆音乐节','10.03 合肥泡泡岛音乐与艺术节','10.04 常州太湖湾音乐节','11.03 宿迁银河左岸音乐节','11.10 福州国潮1+1音乐嘉年华','11.24 佛山GAPDAY音乐节','12.15 三亚崖州湾芒禾音乐节'],
+        '2025':['05.01 常州太湖湾音乐节','05.02 佛山银河左岸音乐节','05.03 上海超级芒果音乐节','05.04 滁州葫芦果音乐节','05.18 南京金牛湖茉莉花音乐节','06.01 北京奇遇海音乐节','06.02 沈阳玫瑰音乐节','07.06 成都新蜂音乐节','09.13 广州泰嗨巅峰音乐节','09.14 长春向北音乐节','09.26 呼和浩特敕勒川音乐嘉年华','10.01 邯郸美丽中国踏歌行·礼乐成安','10.02 南京咪豆音乐节','10.04 常州太湖湾音乐节','10.05 莆田亚太音乐节','10.06 阜阳斑马音乐节','10.07 北京大运河音乐节'],
+        '2026':['01.10 厦门秀马宇宙音乐生活节','05.01 南京咪豆音乐节','05.03 泸州银河左岸音乐节','05.04 常州太湖湾音乐节','05.30 武汉汽水音乐节（压轴）']
     };
 
-    window.addEventListener('load', () => {
-        lightUp();
-    });
+    /* ---------- 渲染：曲目单 ---------- */
+    let curDay=2;
+    function fmtTime(s){const m=Math.floor(s/60),ss=s%60;return m+"'"+String(ss).padStart(2,'0')+'"';}
+    function renderSetlist(day){
+        curDay=day;
+        const list=document.getElementById('setlist');if(!list)return;
+        list.innerHTML='';
+        const data=SETLIST_DAY2;
+        data.forEach(song=>{
+            const d=document.createElement('div');
+            d.className='track'+(song.play?' highlight':'');
+            d.innerHTML='<span class="no">'+String(song.no).padStart(2,'0')+'</span>'+
+                '<span class="nm">'+song.nm+(song.moment?' <small style="color:#c94488;font-size:11px;">'+song.moment+'</small>':'')+'</span>'+
+                '<span class="tm">'+fmtTime(song.t)+'</span>'+
+                '<span class="go">'+(song.play?'▶ 站内':'↗ B站')+'</span>';
+            d.onclick=()=>{
+                if(song.play){
+                    const bg=document.getElementById('bgMusic');
+                    if(bg){bg.play().then(()=>toast('正在播放：除了快乐禁止入内')).catch(()=>toast('点一下页面任意处即可播放'));}
+                }else{
+                    // B站深链：?t=秒数 直接跳到该曲目
+                    const url='https://www.bilibili.com/video/'+NEST_BV+'/?t='+song.t;
+                    window.open(url,'_blank','noopener');
+                    toast('已跳转 B 站 · '+fmtTime(song.t)+' '+song.nm);
+                }
+            };
+            list.appendChild(d);
+        });
+        // 更新差异说明与按钮态
+        const note=document.getElementById('dayNote');
+        if(note)note.textContent=(day===2?DAY2_NOTE:DAY1_NOTE);
+        document.querySelectorAll('.day-btn').forEach(b=>b.classList.toggle('active',b.dataset.day===String(day)));
+    }
 
-    // 序章打字机效果
-    function startManifesto() {
-        const text1 = '我是局长Lars';
-        const text2 = '准备好进入快乐局了吗';
-        const text3 = '记得把快乐置顶首位';
-
-        typeWriter(line1, text1, 120, () => {
-            setTimeout(() => {
-                typeWriter(line2, text2, 120, () => {
-                    setTimeout(() => {
-                        typeWriter(line3, text3, 120, () => {
-                            setTimeout(() => {
-                                enterBtn.classList.add('show');
-                            }, 600);
-                        });
-                    }, 500);
-                });
-            }, 500);
+    /* ---------- 渲染：名场面 ---------- */
+    function renderMoments(){
+        const g=document.getElementById('momentGrid');if(!g)return;
+        MOMENTS.forEach(m=>{
+            const d=document.createElement('div');d.className='moment';
+            d.innerHTML='<div class="ico">'+m.ico+'</div><div class="mt">'+m.t+'</div><div class="md">'+m.d+'</div>';
+            g.appendChild(d);
         });
     }
 
-    // 打字机函数
-    function typeWriter(element, text, speed, callback) {
-        element.classList.add('show');
-        let i = 0;
-        element.textContent = '';
-        const timer = setInterval(() => {
-            if (i < text.length) {
-                element.textContent += text.charAt(i);
-                i++;
-            } else {
-                clearInterval(timer);
-                if (callback) callback();
-            }
-        }, speed);
+    /* ---------- 渲染：巡演 ---------- */
+    function renderTour(){
+        const box=document.getElementById('tourList');if(!box)return;
+        TOUR.forEach(t=>{
+            const d=document.createElement('div');d.className='tour-city';
+            d.innerHTML='<div class="cd">'+t.d+' · '+t.n+'场</div><div class="cn">'+t.c+'</div><div class="cv">'+t.v+'</div>';
+            box.appendChild(d);
+        });
     }
 
-    // 进入按钮
-    enterBtn.addEventListener('click', () => {
-        manifestoScreen.style.opacity = '0';
-        // 显示主内容
-        mainContainer.classList.add('show');
-        
-        setTimeout(() => {
-            manifestoScreen.style.display = 'none';
-            // 触发首页滚动动画
-            setTimeout(() => {
-                document.querySelectorAll('.scroll-item').forEach(item => {
-                    item.classList.add('active');
-                });
-            }, 200);
-        }, 600);
-    });
-
-    // ========== 彩纸屑 ==========
-    const confettiBox = document.getElementById('confettiBox');
-    const colors = ['#ffdd44','#c94488','#7b2cbf','#ffffff','#ff88aa'];
-    for(let i=0;i<70;i++){
-        const confetti = document.createElement('div');
-        confetti.classList.add('confetti');
-        confetti.style.left = Math.random()*100+'%';
-        confetti.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
-        confetti.style.animationDuration = (Math.random()*3+2)+'s';
-        confetti.style.animationDelay = Math.random()*2+'s';
-        confettiBox.appendChild(confetti);
+    /* ---------- 渲染：音乐节 ---------- */
+    function renderFestYears(){
+        const box=document.getElementById('festYears');if(!box)return;
+        box.innerHTML='';
+        Object.keys(FESTS).forEach((y,i)=>{
+            const b=document.createElement('button');b.className='fest-year'+(i===Object.keys(FESTS).length-1?' active':'');
+            b.textContent=y+'年 ('+FESTS[y].length+')';
+            b.onclick=()=>{document.querySelectorAll('.fest-year').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderFestList(y);};
+            box.appendChild(b);
+        });
+        renderFestList(Object.keys(FESTS)[Object.keys(FESTS).length-1]);
+    }
+    function renderFestList(year){
+        const box=document.getElementById('festList');if(!box)return;
+        box.innerHTML='';
+        FESTS[year].forEach(f=>{
+            const parts=f.split(' ');
+            const d=document.createElement('div');d.className='fest-item';
+            d.innerHTML='<b>'+parts[0]+'</b>'+parts.slice(1).join(' ');
+            box.appendChild(d);
+        });
     }
 
-    // ========== 闪烁星星 ==========
-    const starsBox = document.getElementById('starsBox');
-    for(let i=0;i<100;i++){
-        const star = document.createElement('div');
-        star.classList.add('star');
-        const size = Math.random()*3+1;
-        star.style.width = size+'px';
-        star.style.height = size+'px';
-        star.style.left = Math.random()*100+'%';
-        star.style.top = Math.random()*100+'%';
-        star.style.animationDuration = (Math.random()*5+3)+'s';
-        star.style.animationDelay = Math.random()*2+'s';
-        starsBox.appendChild(star);
-    }
-
-    // ========== 滚动渐入 ==========
-    const scrollItems = document.querySelectorAll('.scroll-item');
-    const observer = new IntersectionObserver((entries)=>{
-        entries.forEach(entry=>{
-            if(entry.isIntersecting){
-                entry.target.classList.add('active');
-            }
-        })
-    },{threshold:0.15});
-    scrollItems.forEach(item=>observer.observe(item));
-        // ========== 情绪安检交互 ==========
-    const emotionBtns = document.querySelectorAll('.emotion-btn');
-    const emotionTip = document.getElementById('emotion-tip');
-    emotionBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            emotionBtns.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            if(btn.dataset.emotion !== 'happy'){
-                emotionTip.style.opacity = '1';
-                setTimeout(()=> emotionTip.style.opacity = '0', 2500);
-            }
+    /* ---------- 绑定：三标签切换 ---------- */
+    document.querySelectorAll('.recap-tab').forEach(tab=>{
+        tab.addEventListener('click',()=>{
+            document.querySelectorAll('.recap-tab').forEach(t=>t.classList.remove('active'));
+            document.querySelectorAll('.recap-panel').forEach(p=>p.classList.remove('active'));
+            tab.classList.add('active');
+            const p=document.getElementById('rt-'+tab.dataset.rt);
+            if(p)p.classList.add('active');
+            if(window.__SFX)window.__SFX.page();
         });
     });
-
-    // ========== 烦恼粉碎交互 ==========
-    const crushBtn = document.getElementById('crush-btn');
-    const worryInput = document.getElementById('worry-input');
-    const crushEffect = document.getElementById('crush-effect');
-    
-    crushBtn.addEventListener('click', () => {
-        const text = worryInput.value.trim();
-        if(!text) return;
-        
-        // 生成光点粒子
-        for(let i=0;i<15;i++){
-            const particle = document.createElement('div');
-            particle.style.cssText = `
-                position:absolute;
-                left:${40 + Math.random()*20}%;
-                bottom:10px;
-                width:6px;
-                height:6px;
-                border-radius:50%;
-                background:#ffdd44;
-                box-shadow:0 0 8px #ffdd44;
-                opacity:1;
-                transition:all 1.2s ease-out;
-            `;
-            crushEffect.appendChild(particle);
-            
-            setTimeout(()=>{
-                particle.style.bottom = '80px';
-                particle.style.opacity = '0';
-                particle.style.transform = `translateX(${(Math.random()-0.5)*60}px)`;
-            }, 20);
-            
-            setTimeout(()=> particle.remove(), 1300);
-        }
-        
-        worryInput.value = '';
+    document.querySelectorAll('.day-btn').forEach(b=>{
+        b.addEventListener('click',()=>{renderSetlist(parseInt(b.dataset.day));if(window.__SFX)window.__SFX.click();});
     });
 
-    // ========== 快乐通行证生成 ==========
-    const generateBtn = document.getElementById('generate-pass');
-    const passResult = document.getElementById('pass-result');
-    
-    generateBtn.addEventListener('click', () => {
-        const name = document.getElementById('pass-name').value.trim() || '快乐制造局成员';
-        const slogan = document.getElementById('pass-slogan').value.trim() || '除了快乐禁止入内';
-        const id = Math.floor(Math.random()*90000 + 10000);
-        
-        document.getElementById('pass-name-show').textContent = name;
-        document.getElementById('pass-slogan-show').textContent = slogan;
-        document.getElementById('pass-id').textContent = id;
-        
-        passResult.style.display = 'block';
-        passResult.style.opacity = '0';
-        passResult.style.transform = 'translateY(20px)';
-        setTimeout(()=>{
-            passResult.style.transition = '0.6s ease';
-            passResult.style.opacity = '1';
-            passResult.style.transform = 'translateY(0)';
-        }, 20);
-    });
+    // 差异说明节点（插到 day-switch 后）
+    const dayNote=document.createElement('p');dayNote.id='dayNote';
+    dayNote.style.cssText='text-align:center;color:#888;font-size:12px;line-height:1.7;margin:0 0 14px;';
+    const ds=document.getElementById('daySwitch');
+    if(ds&&ds.parentNode)ds.parentNode.insertBefore(dayNote,ds.nextSibling);
 
-    // ========== 九万灯海交互 ==========
-    const zones = document.querySelectorAll('.sea-zone');
-    // 自动生成座位光点
-    zones.forEach(zone => {
-        const cols = zone.classList.contains('zone-b') ? 10 : 6;
-        const rows = zone.classList.contains('zone-b') ? 12 : 8;
-        for(let i=0;i<cols*rows;i++){
-            const dot = document.createElement('div');
-            dot.classList.add('light-dot');
-            zone.appendChild(dot);
-        }
-    });
+    renderSetlist(2);renderMoments();renderTour();renderFestYears();
 
-    // 鼠标划过点亮
-    document.querySelectorAll('.light-dot').forEach(dot => {
-        dot.addEventListener('mouseenter', () => {
-            dot.classList.add('lit');
-            setTimeout(()=> dot.classList.remove('lit'), 800);
-        });
-    });
+    function renderAll(){renderProfile();renderCheckin();renderCalendar();renderBadges();renderCollection();renderCityPills();renderEggs();renderBirth();}
 
-    // 区域按钮点亮
-    document.querySelectorAll('.light-zone').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const zone = btn.dataset.zone;
-            const dots = document.querySelector(`.zone-${zone}`).querySelectorAll('.light-dot');
-            dots.forEach((dot, i) => {
-                setTimeout(()=> dot.classList.add('lit'), i*15);
-            });
-        });
-    });
-
-    // 全场亮灯
-    document.getElementById('light-all').addEventListener('click', () => {
-        const allDots = document.querySelectorAll('.light-dot');
-        allDots.forEach((dot, i) => {
-            setTimeout(()=> dot.classList.add('lit'), i*8);
-        });
-    });
-
+    renderAll();renderTimeline();renderMedia();renderPhotos();
+    window.addEventListener('load',()=>setTimeout(initMap,300));
+})();
 </script>
-<!-- 背景音乐：黄子弘凡 - 除了快乐禁止入内 -->
-<audio 
-  id="bgMusic" 
-  src="除了快乐禁止入内.mp3" 
-  autoplay 
-  loop 
-  hidden 
-  preload="auto"
->
-  您的浏览器不支持音频播放功能
-
-
+<!-- 背景音乐兼容处理 -->
 <script>
-// 兼容处理：解决浏览器默认拦截自动播放的问题
-const bgMusic = document.getElementById('bgMusic');
-
-window.addEventListener('load', () => {
-  // 页面加载后先尝试自动播放
-  bgMusic.play().catch(() => {
-    // 若被浏览器拦截，监听用户第一次点击页面时触发播放
-    document.addEventListener('click', () => {
-      bgMusic.play();
-    }, { once: true });
-  });
-});
+(function(){
+    const bg=document.getElementById('bgMusic');
+    window.addEventListener('load',()=>{bg.play().catch(()=>{document.addEventListener('click',()=>bg.play(),{once:true});});});
+})();
 </script>
+<!-- ============================================================
+     v8 游戏交互层：合成音效 + 成就系统（零侵入，不改任何业务代码）
+     通过监听 toast 文案 / 按钮点击来触发，业务功能完全独立
+     ============================================================ -->
+<script>
+(function(){
+    /* ---------- 1. Web Audio 合成音效（无需音频文件） ---------- */
+    let audioCtx=null, muted=false;
+    const soundBtn=document.getElementById('soundToggle');
+    const _te=document.getElementById('toast');
+    function say(m){_te.textContent=m;_te.classList.add('show');clearTimeout(say._t);say._t=setTimeout(()=>_te.classList.remove('show'),2200);}
+    function ctx(){
+        if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}}
+        if(audioCtx.state==='suspended')audioCtx.resume();
+        return audioCtx;
+    }
+    // 单个音符：freq 频率，dur 时长，type 波形，delay 延迟，vol 音量
+    function tone(freq,dur,type,delay,vol){
+        if(muted)return;const c=ctx();if(!c)return;
+        const t0=c.currentTime+(delay||0);
+        const osc=c.createOscillator(),gain=c.createGain();
+        osc.type=type||'sine';osc.frequency.setValueAtTime(freq,t0);
+        gain.gain.setValueAtTime(0.0001,t0);
+        gain.gain.exponentialRampToValueAtTime(vol||0.08,t0+0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+        osc.connect(gain);gain.connect(c.destination);
+        osc.start(t0);osc.stop(t0+dur+0.02);
+    }
+    const SFX={
+        click(){tone(520,0.06,'sine',0,0.045);},                    // 通用按键
+        start(){[392,523,659,784].forEach((f,i)=>tone(f,0.18,'triangle',i*0.09,0.09));}, // 开机
+        achieve(){[523,659,784,1047].forEach((f,i)=>tone(f,0.24,'triangle',i*0.075,0.1));}, // 成就解锁
+        checkin(){[440,554,659].forEach((f,i)=>tone(f,0.16,'sine',i*0.07,0.08));},       // 打卡
+        gacha(){[659,880,1175].forEach((f,i)=>tone(f,0.13,'triangle',i*0.06,0.08));},     // 抽卡
+        egg(){[330,415,494,659].forEach((f,i)=>tone(f,0.2,'square',i*0.08,0.05));},      // 彩蛋
+        page(){tone(380,0.05,'sine',0,0.03);}                       // 翻页
+    };
+    window.__SFX=SFX; // 供其它脚本调用
 
+    const bgm=document.getElementById('bgMusic');
+    function syncSoundBtn(){
+        const playing=!bgm.paused;
+        soundBtn.querySelector('.st-ico').textContent=playing?'⏸':'▶';
+        soundBtn.querySelector('.st-txt').textContent=playing?'暂停音乐':'播放音乐';
+        soundBtn.classList.toggle('muted',!playing);
+    }
+    bgm.addEventListener('play',syncSoundBtn);
+    bgm.addEventListener('pause',syncSoundBtn);
+    soundBtn.addEventListener('click',()=>{
+        if(bgm.paused){
+            ctx();
+            bgm.play().then(()=>say('正在播放：除了快乐禁止入内')).catch(()=>say('播放被浏览器拦截，再点一次试试'));
+        }else{
+            bgm.pause();say('音乐已暂停');
+        }
+    });
+    syncSoundBtn();
+
+    /* ---------- 2. 全局按钮点击音效（事件委托，不碰业务监听） ---------- */
+    document.addEventListener('click',e=>{
+        if(muted)return;
+        const t=e.target;
+        if(t.closest('button,a,.fly-burger,.emblem,.filter-btn,.quick-tag,.polaroid,.collect-card')){
+            SFX.click();
+        }
+    },true);
+    // PRESS START 专属开机音
+    const enterBtn=document.getElementById('enterBtn');
+    if(enterBtn)enterBtn.addEventListener('click',()=>SFX.start(),true);
+
+    /* ---------- 3. 成就系统 ---------- */
+    const achEl=document.getElementById('achievement');
+    const achIcon=document.getElementById('achIcon'),achTitle=document.getElementById('achTitle'),achDesc=document.getElementById('achDesc'),achKicker=document.getElementById('achKicker');
+    let achTimer=null,achQueue=[],achBusy=false;
+    // 成就去重：同名成就只弹一次（本次会话内）
+    const fired=new Set();
+    function fireAchievement(key,icon,title,desc,sound){
+        if(fired.has(key))return;fired.add(key);
+        achQueue.push({icon,title,desc,sound});
+        if(!achBusy)nextAch();
+    }
+    function nextAch(){
+        if(!achQueue.length){achBusy=false;return;}achBusy=true;
+        const a=achQueue.shift();
+        achIcon.textContent=a.icon;achTitle.textContent=a.title;achDesc.textContent=a.desc;
+        achKicker.textContent='ACHIEVEMENT UNLOCKED · 快乐局';
+        achEl.classList.add('show');
+        (a.sound==='egg'?SFX.egg:a.sound==='gacha'?SFX.gacha:a.sound==='checkin'?SFX.checkin:SFX.achieve)();
+        clearTimeout(achTimer);
+        achTimer=setTimeout(()=>{achEl.classList.remove('show');setTimeout(nextAch,550);},3000);
+    }
+
+    /* ---------- 4. 零侵入监听：从 toast 文案识别业务事件 ---------- */
+    const toastEl=document.getElementById('toast');
+    let lastToast='';
+    if(toastEl){
+        const rules=[
+            {re:/打卡成功/,key:'checkin',icon:'📅',title:'每日签到成功',desc:'快乐值已到账，连续打卡继续保持',sound:'checkin'},
+            {re:/解锁彩蛋/,key:'egg',icon:'🥚',title:'发现隐藏彩蛋',desc:'你找到了快乐局藏起来的惊喜',sound:'egg'},
+            {re:/彩蛋已全部集齐|隐藏结局/,key:'eggall',icon:'🏆',title:'彩蛋全收集',desc:'五枚彩蛋集齐，隐藏结局达成',sound:'achieve'},
+            {re:/点亮一条通往鸟巢/,key:'city',icon:'🗺️',title:'快乐已抵达鸟巢',desc:'你的城市与鸟巢连成一条线',sound:'achieve'},
+            {re:/欢迎你，/,key:'name',icon:'🎮',title:'玩家已就位',desc:'快乐局记住了你的昵称',sound:'achieve'},
+            {re:/数据已重置/,key:'reset',icon:'🔄',title:'存档已重置',desc:'一切归零，快乐重新开始',sound:'achieve'}
+        ];
+        const ob=new MutationObserver(()=>{
+            const txt=toastEl.textContent||'';
+            if(txt===lastToast||!txt)return;lastToast=txt;
+            rules.forEach(r=>{if(r.re.test(txt))fireAchievement(r.key,r.icon,r.title,r.desc,r.sound);});
+        });
+        ob.observe(toastEl,{childList:true,characterData:true,subtree:true});
+    }
+    // 抽卡不通过 toast，单独监听卡册进度文本变化
+    const cp=document.getElementById('cardProgress');
+    if(cp){
+        let lastCp=cp.textContent;
+        new MutationObserver(()=>{
+            const cur=cp.textContent;
+            if(cur!==lastCp&&cur&&cur!=='(0/6)'){lastCp=cur;fireAchievement('gacha','🎴','卡册喜添新卡','新的伙伴加入了你的收藏', 'gacha');}
+            else lastCp=cur;
+        }).observe(cp,{childList:true,characterData:true,subtree:true});
+    }
+    // 进入主页面即解锁"入场"成就
+    if(enterBtn)enterBtn.addEventListener('click',()=>{
+        setTimeout(()=>fireAchievement('enter','🎟️','欢迎来到快乐局','除了快乐禁止入内，入场成功', 'start'),700);
+    },true);
+
+    window.__ACH=fireAchievement; // 暴露给需要的场景
+})();
+</script>
 </body>
 </html>
